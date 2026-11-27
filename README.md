@@ -11,13 +11,13 @@ that can be reviewed before moving to the next step.
 
 ### 1. Local development foundation
 
-- [x] Add the S3-compatible storage adapter and local MinIO configuration.
-- [ ] Start MinIO locally and confirm the `notesdb` bucket is created.
-- [ ] Use PostgreSQL consistently; the current schema uses PostgreSQL types
-  such as `jsonb` and `tsvector`.
-- [ ] Add PostgreSQL to the local development setup and document its settings.
-- [ ] Add database migrations and apply the existing schema through a migration.
-- [ ] Connect `backend/app/database.py` and report database readiness from the
+- [x] Add the S3-compatible storage adapter and local Silo configuration.
+- [x] Start local Silo and confirm the `notesdb` bucket is created.
+- [x] Use PostgreSQL consistently; the schema and backend use PostgreSQL types
+  such as `jsonb`, `tsvector`, and `timestamptz`.
+- [x] Add PostgreSQL to the local development setup and document its settings.
+- [x] Add Alembic migrations for the existing schema.
+- [x] Connect `backend/app/database.py` and report database readiness from the
   API health endpoint.
 
 ### 2. Accounts, courses, and permissions
@@ -26,13 +26,21 @@ that can be reviewed before moving to the next step.
 - [ ] Add API operations for users, courses, and course enrollment.
 - [ ] Enforce professor ownership, enrollment, and note visibility rules in the
   API.
+- [x] Add a development-only seeded actor and course fixture for local upload
+  testing.
+- [ ] Replace the development fixture with real authentication before deployment.
 
 ### 3. First note upload and retrieval
 
-- [ ] Create a note record with its author, course, source type, and initial
+- [x] Create a note record with its author, course, source type, and initial
   processing status.
-- [ ] Add an authenticated upload flow that issues a presigned URL and saves
-  verified object metadata to `note_files` after upload.
+- [x] Add a development-only API that creates a note, a pending `note_files`
+  record, and a presigned upload target.
+- [x] Verify uploaded object metadata and mark the pending file as verified.
+- [x] Cover the local health, validation, signed upload, verification failure,
+  and idempotent completion paths with integration tests.
+- [ ] Promote the upload flow to authenticated access after the accounts and
+  permissions milestone is complete.
 - [ ] Add authorized note and file download flows using short-lived URLs.
 - [ ] Build the first UI flow to create a note, upload a file, and view its
   processing status.
@@ -74,25 +82,27 @@ table stores the bucket, object key, SHA-256 digest, MIME type, and size. The
 backend storage adapter creates unique keys under `notes/{note_id}/{kind}/` and
 supports direct backend uploads plus short-lived presigned browser URLs.
 
-### Run local storage with MinIO
+### Run local storage with Silo
 
 ```bash
 cp .env.example .env
-docker compose up -d
+docker compose up -d db minio create-bucket
 ```
 
-MinIO's S3 endpoint is `http://localhost:9000`; its admin console is at
-`http://localhost:9001`. Local credentials and the bucket name are in `.env`.
-Keep `.env` private and do not use the example credentials outside local
-development.
+Silo is an S3-compatible local service. Its endpoint is
+`http://localhost:9000`; its console is at `http://localhost:9001`. The Docker
+Compose service remains named `minio` so existing local endpoint configuration
+continues to work. PostgreSQL is available at `127.0.0.1:5433` by default.
+Local credentials, bucket settings, and PostgreSQL values are in `.env`. Keep
+`.env` private and do not use the example credentials outside local development.
 
 Install the backend dependencies and use the adapter from backend code:
 
 ```bash
 cd backend
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 For a server-side upload, call `get_storage().upload_bytes(...)`. It returns an
@@ -105,7 +115,7 @@ Then call `inspect_object(key=...)` before saving the metadata. Use
 `create_download_url(key=...)` to grant temporary read access.
 
 The adapter is in `backend/app/storage.py`. Its `FileKind` values match the
-`note_files.kind` constraint in `db/schema.sql`.
+`note_files.kind` constraint in the Alembic schema migrations.
 
 ### Use AWS S3
 
