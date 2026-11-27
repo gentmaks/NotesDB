@@ -243,7 +243,9 @@ def _require_allowed_upload(request: CreateNoteRequest, settings: Settings) -> N
 def _accessible_course(session: Session, actor: User, course_id: int) -> Course:
     course = session.scalar(select(Course).where(Course.id == course_id))
     if course is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="course not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="course not found"
+        )
 
     if course.owner_professor_id == actor.id:
         return course
@@ -255,7 +257,9 @@ def _accessible_course(session: Session, actor: User, course_id: int) -> Course:
         )
     )
     if enrollment is None:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="course access denied")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="course access denied"
+        )
     return course
 
 
@@ -276,7 +280,9 @@ def _mark_upload_failed(session: Session, note_file: NoteFile, reason: str) -> N
     _commit_or_database_unavailable(session)
 
 
-def _inspection_failure_reason(note_file: NoteFile, inspection: ObjectInspection) -> str | None:
+def _inspection_failure_reason(
+    note_file: NoteFile, inspection: ObjectInspection
+) -> str | None:
     """Return a client-safe explanation when S3 metadata differs from the intent."""
     if inspection.bucket != note_file.bucket or inspection.key != note_file.object_key:
         return "stored object identity did not match the pending file"
@@ -304,7 +310,9 @@ def health_check() -> dict[str, str]:
     return {"status": "ok", "database": "ok"}
 
 
-@router.get("/dev/context", response_model=DevelopmentContextResponse, tags=["development"])
+@router.get(
+    "/dev/context", response_model=DevelopmentContextResponse, tags=["development"]
+)
 def development_context(
     actor: DevelopmentActorDependency,
     session: SessionDependency,
@@ -329,7 +337,9 @@ def development_context(
         actor_id=actor.id,
         actor_email=actor.email,
         courses=[
-            CourseSummary(id=course.id, code=course.code, title=course.title, term=course.term)
+            CourseSummary(
+                id=course.id, code=course.code, title=course.title, term=course.term
+            )
             for course in courses
         ],
     )
@@ -437,14 +447,20 @@ def complete_note_file_upload(
         .where(NoteFile.id == file_id, Note.author_id == actor.id)
     )
     if note_file is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="note file not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="note file not found"
+        )
 
     note = session.get(Note, note_file.note_id)
     if note is None:  # Defensive; the foreign key makes this unreachable.
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="note not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="note not found"
+        )
 
     if note_file.upload_state == "verified":
-        return CompleteUploadResponse(note=_note_response(note), file=_file_response(note_file))
+        return CompleteUploadResponse(
+            note=_note_response(note), file=_file_response(note_file)
+        )
     if note_file.upload_state != "pending":
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -482,7 +498,9 @@ def complete_note_file_upload(
     note_file.upload_verified_at = now
     note_file.upload_failure_reason = None
     _commit_or_database_unavailable(session)
-    return CompleteUploadResponse(note=_note_response(note), file=_file_response(note_file))
+    return CompleteUploadResponse(
+        note=_note_response(note), file=_file_response(note_file)
+    )
 
 
 @router.get(
