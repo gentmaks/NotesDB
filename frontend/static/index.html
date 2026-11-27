@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8f6" />
+    <title>NotesDB development upload</title>
+    <link rel="stylesheet" href="/ui/style.css" />
+    <script defer src="/ui/app.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">NotesDB · development</p>
+        <h1 id="page-title">Upload one note. Get one note.</h1>
+        <p>
+          This is a local test page for the direct-upload flow. Upload a
+          <code>.tex</code> or <code>.pdf</code> file, then download only the
+          most recently verified note.
+        </p>
+      </header>
+
+      <section class="card" aria-labelledby="upload-title">
+        <div class="section-heading">
+          <p class="eyebrow">1 · Upload</p>
+          <h2 id="upload-title">Choose one source file</h2>
+        </div>
+        <form id="upload-form">
+          <label for="note-title">Note title <span>(optional)</span></label>
+          <input id="note-title" name="title" maxlength="500" placeholder="Uses the filename if blank" />
+
+          <label for="note-file">File</label>
+          <input id="note-file" name="file" type="file" accept=".tex,.pdf,application/x-tex,application/pdf" required />
+
+          <button id="upload-button" type="submit">Upload and verify</button>
+        </form>
+        <p id="upload-status" class="status" role="status" aria-live="polite">
+          Loading the development course…
+        </p>
+      </section>
+
+      <section class="card" aria-labelledby="download-title">
+        <div class="section-heading row">
+          <div>
+            <p class="eyebrow">2 · Get</p>
+            <h2 id="download-title">Latest verified note</h2>
+          </div>
+          <button id="refresh-button" class="secondary" type="button">Refresh</button>
+        </div>
+        <div id="download-slot" class="download-slot" aria-live="polite">
+          <p class="muted">Loading the newest verified note…</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -39,11 +39,14 @@ that can be reviewed before moving to the next step.
 - [x] Verify uploaded object metadata and mark the pending file as verified.
 - [x] Cover the local health, validation, signed upload, verification failure,
   and idempotent completion paths with integration tests.
+- [x] Add a development-only endpoint that returns one download URL for the
+  newest verified `.tex` or `.pdf` note.
 - [ ] Promote the upload flow to authenticated access after the accounts and
   permissions milestone is complete.
 - [ ] Add authorized note and file download flows using short-lived URLs.
-- [ ] Build the first UI flow to create a note, upload a file, and view its
-  processing status.
+- [x] Build a static development page to upload one `.tex` or `.pdf` note and
+  download exactly one latest verified note.
+- [ ] Build the product UI for notes and processing status.
 
 ### 4. Typeset note processing
 

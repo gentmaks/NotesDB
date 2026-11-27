@@ -35,10 +35,11 @@ python -m app.seed_dev
 uvicorn app.main:app --reload
 ```
 
-The API docs are available at `http://127.0.0.1:8000/docs`. `GET /health`
-returns success only when PostgreSQL is reachable. In development,
-`GET /dev/context` shows the seeded actor and available course IDs for testing
-the upload API through Swagger.
+The development upload page is available at `http://127.0.0.1:8000/`; it does
+not need a separate frontend server. The API docs remain at
+`http://127.0.0.1:8000/docs`. `GET /health` returns success only when
+PostgreSQL is reachable. In development, `GET /dev/context` shows the seeded
+actor and available course IDs for testing the upload API through Swagger.
 
 `APP_ENV=development` enables the local actor configured by `DEV_ACTOR_EMAIL`.
 It is only a development substitute for real authentication. Do not run that
@@ -96,11 +97,17 @@ milestone.
 - `GET /dev/context` is available only in development and returns the seeded
   actor and available course IDs.
 - `POST /notes` creates a private processing note, a pending `note_files` row,
-  and a presigned `PUT` target for one LaTeX source or supported image.
+  and a presigned `PUT` target for one LaTeX source, PDF, or supported image.
 - `POST /note-files/{file_id}/complete` reads the stored object target, verifies
   its SHA-256 checksum, content type, and size, then marks the file verified.
+- `GET /notes/latest/download` returns one short-lived download URL for the
+  newest verified `.tex` or `.pdf` note belonging to the development actor.
 
 The upload endpoint never accepts a bucket name or object key from the client.
 Files remain pending or fail verification until the completion endpoint succeeds.
 The client must send the returned `upload.headers` unchanged with its `PUT`;
 they include the signed content type, checksum, and metadata digest.
+
+The static development page at `/` accepts one `.tex` or `.pdf` file, performs
+the create → upload → complete sequence, and renders only that one latest-note
+download choice. It is a local test harness, not the production frontend.
