@@ -12,7 +12,12 @@ import os
 import re
 import uuid
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 
 FileKind = Literal["original_image", "tex_source", "compiled_pdf", "accessible_html"]
 
