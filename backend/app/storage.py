@@ -220,14 +220,25 @@ class ObjectStorage:
             "UnsupportedHeader",
         }
 
-    def create_download_url(self, *, key: str, expires_in: int = 900) -> str:
+    def create_download_url(
+        self,
+        *,
+        key: str,
+        filename: str | None = None,
+        expires_in: int = 900,
+    ) -> str:
         """Create a short-lived URL to read an object from the private bucket."""
         if not 1 <= expires_in <= 3600:
             raise ValueError("expires_in must be between 1 and 3600 seconds")
 
+        params: dict[str, str] = {"Bucket": self.bucket, "Key": key}
+        if filename:
+            params["ResponseContentDisposition"] = (
+                f"attachment; filename=\"{_safe_filename(filename)}\""
+            )
         return self.client.generate_presigned_url(
             "get_object",
-            Params={"Bucket": self.bucket, "Key": key},
+            Params=params,
             ExpiresIn=expires_in,
         )
 

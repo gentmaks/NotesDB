@@ -29,7 +29,7 @@ class UploadFileRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    kind: Literal["original_image", "tex_source"]
+    kind: Literal["original_image", "tex_source", "compiled_pdf"]
     filename: str = Field(min_length=1, max_length=255)
     mime_type: str = Field(min_length=1, max_length=255)
     size_bytes: int = Field(ge=1)
@@ -130,11 +130,21 @@ class CompleteUploadResponse(BaseModel):
     file: NoteFileResponse
 
 
+class LatestNoteDownloadResponse(BaseModel):
+    """One short-lived download target for the newest verified source note."""
+
+    note: NoteResponse
+    file: NoteFileResponse
+    download_url: str
+    expires_in: int
+
+
 # The narrow input contract is deliberate: it makes the first direct-upload
 # path easy to test and avoids accepting file types that no later worker can
 # process yet.
 _UPLOAD_SPECS: dict[tuple[str, str], dict[str, set[str]]] = {
     ("typeset", "tex_source"): {"application/x-tex": {".tex"}},
+    ("typeset", "compiled_pdf"): {"application/pdf": {".pdf"}},
     ("image_pipeline", "original_image"): {
         "image/jpeg": {".jpg", ".jpeg"},
         "image/png": {".png"},
@@ -473,3 +483,58 @@ def complete_note_file_upload(
     note_file.upload_failure_reason = None
     _commit_or_database_unavailable(session)
     return CompleteUploadResponse(note=_note_response(note), file=_file_response(note_file))
+
+
+@router.get(
+    "/notes/latest/download",
+    response_model=LatestNoteDownloadResponse,
+    tags=["notes"],
+)
+def latest_note_download(
+    actor: DevelopmentActorDependency,
+    session: SessionDependency,
+) -> LatestNoteDownloadResponse:
+    """Return one download target: the actor's newest verified .tex or .pdf note."""
+    note_file = session.scalar(
+        select(NoteFile)
+        .join(Note, Note.id == NoteFile.note_id)
+        .where(
+            Note.author_id == actor.id,
+            NoteFile.upload_state == "verified",
+            NoteFile.kind.in_(("tex_source", "compiled_pdf")),
+        )
+        .order_by(NoteFile.upload_verified_at.desc().nulls_last(), NoteFile.id.desc())
+        .limit(1)
+    )
+    if note_file is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="no verified .tex or .pdf note is available",
+        )
+
+    note = session.get(Note, note_file.note_id)
+    if note is None:  # Defensive; the foreign key makes this unreachable.
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="note not found",
+        )
+
+    settings = get_settings()
+    try:
+        download_url = get_storage().create_download_url(
+            key=note_file.object_key,
+            filename=note_file.original_filename,
+            expires_in=settings.upload_url_ttl_seconds,
+        )
+    except (BotoCoreError, ClientError, RuntimeError, ValueError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="object storage download target could not be created",
+        ) from exc
+
+    return LatestNoteDownloadResponse(
+        note=_note_response(note),
+        file=_file_response(note_file),
+        download_url=download_url,
+        expires_in=settings.upload_url_ttl_seconds,
+    )

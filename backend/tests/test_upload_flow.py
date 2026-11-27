@@ -93,6 +93,70 @@ def test_completion_without_an_uploaded_object_marks_file_failed(client: TestCli
         session.close()
 
 
+def test_latest_download_returns_its_verified_pdf(
+    client: TestClient, uploaded_objects: list[tuple[str, str]]
+) -> None:
+    content = b"%PDF-1.4\n% NotesDB development PDF\n"
+    course_id = _development_course_id(client)
+    created = client.post(
+        "/notes",
+        json={
+            "course_id": course_id,
+            "title": "Latest downloadable PDF",
+            "source_type": "typeset",
+            "file": {
+                "kind": "compiled_pdf",
+                "filename": "lecture.pdf",
+                "mime_type": "application/pdf",
+                "size_bytes": len(content),
+                "sha256": hashlib.sha256(content).hexdigest(),
+            },
+        },
+    )
+    assert created.status_code == 201, created.text
+    created_payload = created.json()
+    uploaded_objects.append(
+        (created_payload["file"]["bucket"], created_payload["file"]["object_key"])
+    )
+
+    with httpx.Client(trust_env=False, timeout=10) as storage_client:
+        uploaded = storage_client.put(
+            created_payload["upload"]["url"],
+            content=content,
+            headers=created_payload["upload"]["headers"],
+        )
+    assert uploaded.status_code == 200, uploaded.text
+
+    completed = client.post(f"/note-files/{created_payload['file']['id']}/complete")
+    assert completed.status_code == 200, completed.text
+    assert completed.json()["file"]["upload_state"] == "verified"
+
+    latest = client.get("/notes/latest/download")
+    assert latest.status_code == 200, latest.text
+    latest_payload = latest.json()
+    assert latest_payload["note"]["id"] == created_payload["note"]["id"]
+    assert latest_payload["file"]["id"] == created_payload["file"]["id"]
+    assert latest_payload["file"]["kind"] == "compiled_pdf"
+    assert latest_payload["file"]["upload_state"] == "verified"
+    assert isinstance(latest_payload["download_url"], str)
+    assert latest_payload["download_url"]
+
+    with httpx.Client(trust_env=False, timeout=10) as storage_client:
+        downloaded = storage_client.get(latest_payload["download_url"])
+    assert downloaded.status_code == 200, downloaded.text
+    assert downloaded.content == content
+    assert "lecture.pdf" in downloaded.headers["content-disposition"]
+    assert "attachment" in downloaded.headers["content-disposition"].lower()
+
+
+def test_latest_download_returns_not_found_without_verified_tex_or_pdf(
+    client: TestClient,
+) -> None:
+    response = client.get("/notes/latest/download")
+
+    assert response.status_code == 404
+
+
 def test_create_upload_complete_and_repeat_completion(
     client: TestClient, uploaded_objects: list[tuple[str, str]]
 ) -> None:
