@@ -7,17 +7,14 @@ stay in object storage. The same client works with AWS S3 and local MinIO.
 from __future__ import annotations
 
 import base64
+import binascii
 import hashlib
-import os
 import re
 import uuid
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Literal
 
-from dotenv import load_dotenv
-
-load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
+from app.config import get_settings
 
 FileKind = Literal["original_image", "tex_source", "compiled_pdf", "accessible_html"]
 
@@ -29,6 +26,23 @@ class ObjectReference:
     sha256: str
     mime_type: str
     size_bytes: int
+
+
+@dataclass(frozen=True)
+class ObjectInspection:
+    """Metadata read from an object after a direct client upload.
+
+    `checksum_sha256` comes from S3's checksum response when the provider
+    supports it. `metadata_sha256` is the signed custom metadata fallback used
+    by compatible providers such as MinIO.
+    """
+
+    bucket: str
+    key: str
+    mime_type: str
+    size_bytes: int
+    checksum_sha256: str | None
+    metadata_sha256: str | None
 
 
 @dataclass(frozen=True)
@@ -51,12 +65,13 @@ class ObjectStorage:
     """Thin wrapper around an S3-compatible private bucket."""
 
     def __init__(self) -> None:
-        self.bucket = os.getenv("S3_BUCKET", "").strip()
+        settings = get_settings()
+        self.bucket = settings.s3_bucket
         if not self.bucket:
             raise RuntimeError("S3_BUCKET must be set before object storage is used")
 
-        endpoint_url = os.getenv("S3_ENDPOINT_URL", "").strip() or None
-        region = os.getenv("AWS_REGION", "us-east-1")
+        endpoint_url = settings.s3_endpoint_url or None
+        region = settings.aws_region
 
         # Import on use so API routes unrelated to storage can still start if
         # optional storage dependencies have not been installed yet.
@@ -148,16 +163,62 @@ class ObjectStorage:
             expires_in=expires_in,
         )
 
-    def inspect_object(self, *, key: str) -> ObjectReference:
-        """Read stored object metadata after a direct client upload."""
-        head = self.client.head_object(Bucket=self.bucket, Key=key)
-        return ObjectReference(
+    def inspect_object(self, *, key: str) -> ObjectInspection:
+        """Read object metadata and integrity information after direct upload."""
+        head = self._head_object(key)
+        checksum = self._decode_sha256_checksum(head.get("ChecksumSHA256"))
+        metadata_sha256 = head.get("Metadata", {}).get("sha256") or None
+        return ObjectInspection(
             bucket=self.bucket,
             key=key,
-            sha256=head.get("Metadata", {}).get("sha256", ""),
             mime_type=head.get("ContentType", "application/octet-stream"),
             size_bytes=int(head["ContentLength"]),
+            checksum_sha256=checksum,
+            metadata_sha256=metadata_sha256,
         )
+
+    def _head_object(self, key: str) -> dict:
+        """Request an S3 checksum, with a compatibility fallback for MinIO."""
+        try:
+            return self.client.head_object(
+                Bucket=self.bucket,
+                Key=key,
+                ChecksumMode="ENABLED",
+            )
+        except self._checksum_mode_error_types() as exc:
+            if not self._is_unsupported_checksum_mode(exc):
+                raise
+            return self.client.head_object(Bucket=self.bucket, Key=key)
+
+    @staticmethod
+    def _decode_sha256_checksum(value: str | None) -> str | None:
+        if not value:
+            return None
+        try:
+            digest = base64.b64decode(value, validate=True)
+        except (ValueError, binascii.Error):
+            return None
+        return digest.hex() if len(digest) == 32 else None
+
+    @staticmethod
+    def _checksum_mode_error_types() -> tuple[type[Exception], ...]:
+        """Defer botocore imports until storage is actually initialized."""
+        try:
+            from botocore.exceptions import ClientError
+        except ImportError:  # pragma: no cover - handled by client creation
+            return (Exception,)
+        return (ClientError,)
+
+    @staticmethod
+    def _is_unsupported_checksum_mode(exc: Exception) -> bool:
+        response = getattr(exc, "response", {})
+        code = response.get("Error", {}).get("Code")
+        return code in {
+            "InvalidArgument",
+            "InvalidRequest",
+            "NotImplemented",
+            "UnsupportedHeader",
+        }
 
     def create_download_url(self, *, key: str, expires_in: int = 900) -> str:
         """Create a short-lived URL to read an object from the private bucket."""
