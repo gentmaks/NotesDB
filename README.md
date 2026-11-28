@@ -22,10 +22,16 @@ that can be reviewed before moving to the next step.
 
 ### 2. Accounts, courses, and permissions
 
-- [ ] Choose how users sign in and how the API receives their identity.
-- [ ] Add API operations for users, courses, and course enrollment.
-- [ ] Enforce professor ownership, enrollment, and note visibility rules in the
-  API.
+- [x] Add a development-only identity boundary with a server-selected actor and
+  a token-guarded local override for multi-user testing.
+- [ ] Choose a production sign-in provider and how the API validates its
+  identity tokens.
+- [x] Add initial API operations for the current user, course creation/listing,
+  and course enrollment/rosters.
+- [x] Enforce the initial professor ownership, enrollment, and
+  private/course/public note-visibility rules in the API.
+- [ ] Decide whether course-visible or public notes require professor approval,
+  then add an explicit visibility-transition workflow.
 - [x] Add a development-only seeded actor and course fixture for local upload
   testing.
 - [ ] Replace the development fixture with real authentication before deployment.
@@ -43,10 +49,14 @@ that can be reviewed before moving to the next step.
   newest verified `.tex` or `.pdf` note.
 - [ ] Promote the upload flow to authenticated access after the accounts and
   permissions milestone is complete.
-- [ ] Add authorized note and file download flows using short-lived URLs.
+- [x] Add authorized note listing/detail and verified-file download flows using
+  short-lived URLs.
 - [x] Build a static development page to upload one `.tex` or `.pdf` note and
   download exactly one latest verified note.
 - [ ] Build the product UI for notes and processing status.
+
+The temporary identity boundary and the access policies behind these completed
+items are documented in [development identity and access design](docs/development-identity-and-access.md).
 
 ### 4. Typeset note processing
 

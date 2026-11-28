@@ -45,6 +45,12 @@ actor and available course IDs for testing the upload API through Swagger.
 It is only a development substitute for real authentication. Do not run that
 configuration in production.
 
+For local multi-user API testing, set a unique `DEV_AUTH_TOKEN` in the ignored
+`backend/.env` file. A request can then select an existing database user with
+both `X-NotesDB-Dev-Actor` and `X-NotesDB-Dev-Token`. The static upload page
+sends neither header and continues to use the server-selected development
+actor. Never commit this token or expose it to browser JavaScript.
+
 ## Migrations
 
 Alembic revisions are the schema source of truth. Apply outstanding revisions
@@ -86,14 +92,20 @@ python -m pytest tests -q
 
 Start the local services first with `docker compose up -d db minio create-bucket`.
 
-## Development upload API
+## Development identity, access, and upload API
 
-The initial upload API is for local development only. It uses the actor selected
-by `DEV_ACTOR_EMAIL`; clients do not submit a trusted author ID. It does not
-replace the authentication and authorization work planned for the next
-milestone.
+The initial API is for local development only. It uses the actor selected by
+`DEV_ACTOR_EMAIL` unless the guarded development headers above choose another
+existing user. Clients never submit a trusted author ID, course owner ID,
+role, bucket, or object key. This does not replace production authentication.
 
 - `GET /health` checks that PostgreSQL can answer a lightweight query.
+- `GET /me` returns the resolved development actor.
+- `GET /courses` lists only courses the actor owns or is enrolled in;
+  `POST /courses` lets a persisted professor create their own course.
+- `POST /courses/{course_id}/enrollments` and
+  `GET /courses/{course_id}/enrollments` are restricted to the owning
+  professor. Repeating the same enrollment is safe and returns `200`.
 - `GET /dev/context` is available only in development and returns the seeded
   actor and available course IDs.
 - `POST /notes` creates a private processing note, a pending `note_files` row,
@@ -102,6 +114,10 @@ milestone.
   its SHA-256 checksum, content type, and size, then marks the file verified.
 - `GET /notes/latest/download` returns one short-lived download URL for the
   newest verified `.tex` or `.pdf` note belonging to the development actor.
+- `GET /courses/{course_id}/notes` and `GET /notes/{note_id}` enforce the
+  author/private/course/public visibility rules.
+- `GET /note-files/{file_id}/download` creates a short-lived URL only after
+  the actor may view the parent note and the file is verified.
 
 The upload endpoint never accepts a bucket name or object key from the client.
 Files remain pending or fail verification until the completion endpoint succeeds.
@@ -111,3 +127,7 @@ they include the signed content type, checksum, and metadata digest.
 The static development page at `/` accepts one `.tex` or `.pdf` file, performs
 the create → upload → complete sequence, and renders only that one latest-note
 download choice. It is a local test harness, not the production frontend.
+
+See [`../docs/development-identity-and-access.md`](../docs/development-identity-and-access.md)
+for the access matrix, rationale, deferred production decisions, and the
+incremental commit record.
