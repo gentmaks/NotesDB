@@ -83,9 +83,17 @@ items are documented in [development identity and access design](docs/developmen
 
 - [ ] Configure a private production S3 bucket and least-privilege application
   credentials.
-- [ ] Add automated coverage for database, upload/download, authorization, and
-  processing flows.
+- [x] Run database, upload/download, and authorization integration checks on
+  every pull request and push to `main` with GitHub Actions.
+- [ ] Add worker/processing coverage when the background pipeline exists.
+- [ ] Choose the production compute target and add a containerized deployment
+  artifact before enabling continuous delivery.
+- [ ] Configure GitHub Environments and AWS OIDC deployment roles; do not use
+  long-lived AWS access keys in GitHub secrets.
 - [ ] Document deployment, backups, monitoring, and recovery steps.
+
+See [CI/CD design](docs/ci-cd.md) for the implemented CI workflow and the
+explicit prerequisites for continuous delivery.
 
 ## Object storage
 
