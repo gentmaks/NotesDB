@@ -42,6 +42,7 @@ class Settings:
     s3_bucket: str
     s3_endpoint_url: str | None
     dev_actor_email: str | None
+    dev_auth_token: str | None
     upload_url_ttl_seconds: int
     max_upload_bytes: int
 
@@ -67,6 +68,7 @@ def get_settings() -> Settings:
         s3_bucket=os.getenv("S3_BUCKET", "").strip(),
         s3_endpoint_url=_optional_env("S3_ENDPOINT_URL"),
         dev_actor_email=_optional_env("DEV_ACTOR_EMAIL"),
+        dev_auth_token=_optional_env("DEV_AUTH_TOKEN"),
         upload_url_ttl_seconds=upload_url_ttl_seconds,
         max_upload_bytes=max_upload_bytes,
     )

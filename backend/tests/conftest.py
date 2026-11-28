@@ -20,6 +20,7 @@ os.environ.update(
         "APP_ENV": "development",
         "DATABASE_URL": "postgresql+psycopg://notesdb:notesdb@127.0.0.1:5433/notesdb_test",
         "DEV_ACTOR_EMAIL": "dev-professor@notesdb.test",
+        "DEV_AUTH_TOKEN": "notesdb-test-development-token",
         "UPLOAD_URL_TTL_SECONDS": "900",
         "MAX_UPLOAD_BYTES": str(25 * 1024 * 1024),
         "AWS_REGION": "us-east-1",

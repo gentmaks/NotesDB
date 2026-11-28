@@ -13,6 +13,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.auth import CurrentActorDependency
 from app.config import Settings, get_settings
 from app.database import check_database_connection, get_db_session
 from app.models import Course, Enrollment, Note, NoteFile, User
@@ -153,32 +154,6 @@ _UPLOAD_SPECS: dict[tuple[str, str], dict[str, set[str]]] = {
 }
 
 
-def get_development_actor(session: SessionDependency) -> User:
-    """Return the configured fixture actor, never a client-supplied identity."""
-    settings = get_settings()
-    if not settings.is_development:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="development upload routes are disabled",
-        )
-    if not settings.dev_actor_email:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="DEV_ACTOR_EMAIL is not configured",
-        )
-
-    actor = session.scalar(select(User).where(User.email == settings.dev_actor_email))
-    if actor is None:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="development actor is not seeded; run python -m app.seed_dev",
-        )
-    return actor
-
-
-DevelopmentActorDependency = Annotated[User, Depends(get_development_actor)]
-
-
 def _note_response(note: Note) -> NoteResponse:
     return NoteResponse(
         id=note.id,
@@ -314,7 +289,7 @@ def health_check() -> dict[str, str]:
     "/dev/context", response_model=DevelopmentContextResponse, tags=["development"]
 )
 def development_context(
-    actor: DevelopmentActorDependency,
+    actor: CurrentActorDependency,
     session: SessionDependency,
 ) -> DevelopmentContextResponse:
     """Show the locally configured actor and courses available to it."""
@@ -353,13 +328,13 @@ def development_context(
 )
 def create_note_with_upload(
     request: CreateNoteRequest,
-    actor: DevelopmentActorDependency,
+    actor: CurrentActorDependency,
     session: SessionDependency,
 ) -> CreateNoteResponse:
     """Persist a pending note file and issue its direct-upload target.
 
-    Authentication is intentionally replaced by the configured development actor
-    until the account milestone provides a real identity dependency.
+    The temporary development identity boundary supplies the actor until the
+    account milestone provides a real identity provider.
     """
     settings = get_settings()
     _require_allowed_upload(request, settings)
@@ -437,7 +412,7 @@ def create_note_with_upload(
 )
 def complete_note_file_upload(
     file_id: int,
-    actor: DevelopmentActorDependency,
+    actor: CurrentActorDependency,
     session: SessionDependency,
 ) -> CompleteUploadResponse:
     """Verify a direct upload and transition its `note_files` record to verified."""
@@ -509,7 +484,7 @@ def complete_note_file_upload(
     tags=["notes"],
 )
 def latest_note_download(
-    actor: DevelopmentActorDependency,
+    actor: CurrentActorDependency,
     session: SessionDependency,
 ) -> LatestNoteDownloadResponse:
     """Return one download target: the actor's newest verified .tex or .pdf note."""
