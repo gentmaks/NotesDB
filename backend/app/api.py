@@ -78,6 +78,32 @@ class CourseSummary(BaseModel):
     code: str
     title: str
     term: str
+    owner_professor_id: int
+
+
+class CurrentUserResponse(BaseModel):
+    id: int
+    name: str
+    email: str
+    role: Literal["student", "professor", "admin"]
+
+
+class CreateCourseRequest(BaseModel):
+    """The fields a professor may choose when creating their own course."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    code: str = Field(min_length=1, max_length=50)
+    title: str = Field(min_length=1, max_length=500)
+    term: str = Field(min_length=1, max_length=100)
+
+    @field_validator("code", "title", "term")
+    @classmethod
+    def clean_required_text(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("value must not be blank")
+        return value
 
 
 class DevelopmentContextResponse(BaseModel):
@@ -167,6 +193,25 @@ def _note_response(note: Note) -> NoteResponse:
     )
 
 
+def _course_response(course: Course) -> CourseSummary:
+    return CourseSummary(
+        id=course.id,
+        code=course.code,
+        title=course.title,
+        term=course.term,
+        owner_professor_id=course.owner_professor_id,
+    )
+
+
+def _user_response(actor: User) -> CurrentUserResponse:
+    return CurrentUserResponse(
+        id=actor.id,
+        name=actor.name,
+        email=actor.email,
+        role=actor.role,
+    )
+
+
 def _file_response(note_file: NoteFile) -> NoteFileResponse:
     return NoteFileResponse(
         id=note_file.id,
@@ -238,6 +283,25 @@ def _accessible_course(session: Session, actor: User, course_id: int) -> Course:
     return course
 
 
+def _available_courses(session: Session, actor: User) -> list[Course]:
+    """Return exactly the courses the current actor owns or is enrolled in."""
+    return (
+        session.scalars(
+            select(Course)
+            .outerjoin(Enrollment, Enrollment.course_id == Course.id)
+            .where(
+                or_(
+                    Course.owner_professor_id == actor.id,
+                    Enrollment.user_id == actor.id,
+                )
+            )
+            .order_by(Course.code, Course.term)
+        )
+        .unique()
+        .all()
+    )
+
+
 def _commit_or_database_unavailable(session: Session) -> None:
     try:
         session.commit()
@@ -293,31 +357,71 @@ def development_context(
     session: SessionDependency,
 ) -> DevelopmentContextResponse:
     """Show the locally configured actor and courses available to it."""
-    courses = (
-        session.scalars(
-            select(Course)
-            .outerjoin(Enrollment, Enrollment.course_id == Course.id)
-            .where(
-                or_(
-                    Course.owner_professor_id == actor.id,
-                    Enrollment.user_id == actor.id,
-                )
-            )
-            .order_by(Course.code, Course.term)
-        )
-        .unique()
-        .all()
-    )
+    courses = _available_courses(session, actor)
     return DevelopmentContextResponse(
         actor_id=actor.id,
         actor_email=actor.email,
-        courses=[
-            CourseSummary(
-                id=course.id, code=course.code, title=course.title, term=course.term
-            )
-            for course in courses
-        ],
+        courses=[_course_response(course) for course in courses],
     )
+
+
+@router.get("/me", response_model=CurrentUserResponse, tags=["accounts"])
+def current_user(actor: CurrentActorDependency) -> CurrentUserResponse:
+    """Return the account resolved by the current identity dependency."""
+    return _user_response(actor)
+
+
+@router.get("/courses", response_model=list[CourseSummary], tags=["courses"])
+def list_courses(
+    actor: CurrentActorDependency,
+    session: SessionDependency,
+) -> list[CourseSummary]:
+    """List only the courses the current actor owns or is enrolled in."""
+    return [_course_response(course) for course in _available_courses(session, actor)]
+
+
+@router.post(
+    "/courses",
+    response_model=CourseSummary,
+    status_code=status.HTTP_201_CREATED,
+    tags=["courses"],
+)
+def create_course(
+    request: CreateCourseRequest,
+    actor: CurrentActorDependency,
+    session: SessionDependency,
+) -> CourseSummary:
+    """Let a professor create a course which they automatically own."""
+    if actor.role != "professor":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="only professors can create courses",
+        )
+
+    duplicate = session.scalar(
+        select(Course).where(Course.code == request.code, Course.term == request.term)
+    )
+    if duplicate is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="a course with this code and term already exists",
+        )
+
+    course = Course(
+        code=request.code,
+        title=request.title,
+        term=request.term,
+        owner_professor_id=actor.id,
+    )
+    try:
+        session.add(course)
+        session.flush()
+        _commit_or_database_unavailable(session)
+    except HTTPException:
+        session.rollback()
+        raise
+
+    return _course_response(course)
 
 
 @router.post(
