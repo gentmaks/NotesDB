@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
+from datetime import datetime, timezone
 
 from sqlalchemy import select
 from starlette.testclient import TestClient
 
 from app.database import get_session_factory
-from app.models import Course, Enrollment, Note, User
+from app.models import Course, Enrollment, Note, NoteFile, User
 
 
 _DEVELOPMENT_TOKEN = "notesdb-test-development-token"
@@ -100,6 +101,41 @@ def _visibility_scenario() -> VisibilityScenario:
         )
     finally:
         session.close()
+
+
+def _add_file(*, note: Note, upload_state: str = "verified") -> NoteFile:
+    session = get_session_factory()()
+    try:
+        verified_at = datetime.now(timezone.utc) if upload_state == "verified" else None
+        note_file = NoteFile(
+            note_id=note.id,
+            kind="compiled_pdf",
+            original_filename=f"note-{note.id}.pdf",
+            bucket="notesdb-test",
+            object_key=f"tests/authorization/{note.id}/{upload_state}.pdf",
+            sha256="a" * 64,
+            mime_type="application/pdf",
+            size_bytes=123,
+            upload_state=upload_state,
+            upload_verified_at=verified_at,
+        )
+        session.add(note_file)
+        session.commit()
+        session.refresh(note_file)
+        return note_file
+    finally:
+        session.close()
+
+
+class _FakeStorage:
+    def __init__(self) -> None:
+        self.download_calls: list[tuple[str, str | None, int]] = []
+
+    def create_download_url(
+        self, *, key: str, filename: str | None, expires_in: int
+    ) -> str:
+        self.download_calls.append((key, filename, expires_in))
+        return f"https://downloads.notesdb.test/{key}"
 
 
 def test_course_note_list_applies_author_and_visibility_rules(
@@ -204,3 +240,64 @@ def test_enrolled_actor_creates_notes_but_outsider_cannot(client: TestClient) ->
         assert notes[0].author_id == scenario.peer.id
     finally:
         session.close()
+
+
+def test_authorized_actors_receive_short_lived_file_targets(
+    client: TestClient, monkeypatch
+) -> None:
+    scenario = _visibility_scenario()
+    course_file = _add_file(note=scenario.course_note)
+    private_file = _add_file(note=scenario.private_note)
+    public_file = _add_file(note=scenario.public_note)
+    storage = _FakeStorage()
+    monkeypatch.setattr("app.api.get_storage", lambda: storage)
+
+    peer_course = client.get(
+        f"/note-files/{course_file.id}/download", headers=_actor_headers(scenario.peer)
+    )
+    assert peer_course.status_code == 200, peer_course.text
+    assert peer_course.json()["download_url"].endswith(course_file.object_key)
+
+    author_private = client.get(
+        f"/note-files/{private_file.id}/download", headers=_actor_headers(scenario.author)
+    )
+    assert author_private.status_code == 200, author_private.text
+
+    outsider_public = client.get(
+        f"/note-files/{public_file.id}/download", headers=_actor_headers(scenario.outsider)
+    )
+    assert outsider_public.status_code == 200, outsider_public.text
+
+    assert [call[0] for call in storage.download_calls] == [
+        course_file.object_key,
+        private_file.object_key,
+        public_file.object_key,
+    ]
+
+
+def test_denied_or_unverified_files_never_receive_download_targets(
+    client: TestClient, monkeypatch
+) -> None:
+    scenario = _visibility_scenario()
+    private_file = _add_file(note=scenario.private_note)
+    course_file = _add_file(note=scenario.course_note)
+    pending_file = _add_file(note=scenario.public_note, upload_state="pending")
+    storage = _FakeStorage()
+    monkeypatch.setattr("app.api.get_storage", lambda: storage)
+
+    peer_private = client.get(
+        f"/note-files/{private_file.id}/download", headers=_actor_headers(scenario.peer)
+    )
+    assert peer_private.status_code == 404
+
+    outsider_course = client.get(
+        f"/note-files/{course_file.id}/download", headers=_actor_headers(scenario.outsider)
+    )
+    assert outsider_course.status_code == 404
+
+    author_pending = client.get(
+        f"/note-files/{pending_file.id}/download", headers=_actor_headers(scenario.author)
+    )
+    assert author_pending.status_code == 404
+
+    assert storage.download_calls == []

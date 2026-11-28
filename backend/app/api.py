@@ -179,6 +179,15 @@ class LatestNoteDownloadResponse(BaseModel):
     expires_in: int
 
 
+class NoteFileDownloadResponse(BaseModel):
+    """A short-lived download target for one authorized verified artifact."""
+
+    note: NoteResponse
+    file: NoteFileResponse
+    download_url: str
+    expires_in: int
+
+
 # The narrow input contract is deliberate: it makes the first direct-upload
 # path easy to test and avoids accepting file types that no later worker can
 # process yet.
@@ -356,6 +365,24 @@ def _visible_note_or_not_found(session: Session, actor: User, note_id: int) -> N
             status_code=status.HTTP_404_NOT_FOUND, detail="note not found"
         )
     return note
+
+
+def _visible_verified_file_or_not_found(
+    session: Session, actor: User, file_id: int
+) -> tuple[Note, NoteFile]:
+    """Return a verified file only when its parent note is visible to the actor."""
+    note_file = session.get(NoteFile, file_id)
+    if note_file is None or note_file.upload_state != "verified":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="note file not found"
+        )
+
+    note = session.get(Note, note_file.note_id)
+    if note is None or not _can_view_note(session, actor, note):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="note file not found"
+        )
+    return note, note_file
 
 
 def _commit_or_database_unavailable(session: Session) -> None:
@@ -573,6 +600,39 @@ def get_note(
 ) -> NoteResponse:
     """Return note metadata only when the visibility rule grants access."""
     return _note_response(_visible_note_or_not_found(session, actor, note_id))
+
+
+@router.get(
+    "/note-files/{file_id}/download",
+    response_model=NoteFileDownloadResponse,
+    tags=["notes"],
+)
+def download_note_file(
+    file_id: int,
+    actor: CurrentActorDependency,
+    session: SessionDependency,
+) -> NoteFileDownloadResponse:
+    """Issue a short-lived read URL for one visible, verified object only."""
+    note, note_file = _visible_verified_file_or_not_found(session, actor, file_id)
+    settings = get_settings()
+    try:
+        download_url = get_storage().create_download_url(
+            key=note_file.object_key,
+            filename=note_file.original_filename,
+            expires_in=settings.upload_url_ttl_seconds,
+        )
+    except (BotoCoreError, ClientError, RuntimeError, ValueError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="object storage download target could not be created",
+        ) from exc
+
+    return NoteFileDownloadResponse(
+        note=_note_response(note),
+        file=_file_response(note_file),
+        download_url=download_url,
+        expires_in=settings.upload_url_ttl_seconds,
+    )
 
 
 @router.post(
