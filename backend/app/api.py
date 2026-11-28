@@ -7,7 +7,7 @@ from pathlib import PurePath
 from typing import Annotated, Literal
 
 from botocore.exceptions import BotoCoreError, ClientError
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import or_, select
 from sqlalchemy.exc import SQLAlchemyError
@@ -104,6 +104,19 @@ class CreateCourseRequest(BaseModel):
         if not value:
             raise ValueError("value must not be blank")
         return value
+
+
+class CreateEnrollmentRequest(BaseModel):
+    """Add an existing account to a course owned by the current professor."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    user_id: int = Field(gt=0)
+
+
+class EnrollmentResponse(BaseModel):
+    user_id: int
+    course_id: int
 
 
 class DevelopmentContextResponse(BaseModel):
@@ -302,6 +315,21 @@ def _available_courses(session: Session, actor: User) -> list[Course]:
     )
 
 
+def _owned_course(session: Session, actor: User, course_id: int) -> Course:
+    """Return a course only when the current actor is its owning professor."""
+    course = session.get(Course, course_id)
+    if course is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="course not found"
+        )
+    if course.owner_professor_id != actor.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="course ownership is required",
+        )
+    return course
+
+
 def _commit_or_database_unavailable(session: Session) -> None:
     try:
         session.commit()
@@ -422,6 +450,65 @@ def create_course(
         raise
 
     return _course_response(course)
+
+
+@router.post(
+    "/courses/{course_id}/enrollments",
+    response_model=EnrollmentResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["courses"],
+)
+def create_enrollment(
+    course_id: int,
+    request: CreateEnrollmentRequest,
+    actor: CurrentActorDependency,
+    session: SessionDependency,
+    response: Response,
+) -> EnrollmentResponse:
+    """Enroll an existing user; repeated requests are deliberately idempotent."""
+    _owned_course(session, actor, course_id)
+    target = session.get(User, request.user_id)
+    if target is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="user not found"
+        )
+
+    enrollment = session.get(Enrollment, (target.id, course_id))
+    if enrollment is None:
+        enrollment = Enrollment(user_id=target.id, course_id=course_id)
+        try:
+            session.add(enrollment)
+            _commit_or_database_unavailable(session)
+        except HTTPException:
+            session.rollback()
+            raise
+    else:
+        response.status_code = status.HTTP_200_OK
+
+    return EnrollmentResponse(user_id=target.id, course_id=course_id)
+
+
+@router.get(
+    "/courses/{course_id}/enrollments",
+    response_model=list[EnrollmentResponse],
+    tags=["courses"],
+)
+def list_enrollments(
+    course_id: int,
+    actor: CurrentActorDependency,
+    session: SessionDependency,
+) -> list[EnrollmentResponse]:
+    """Let only the owning professor inspect a course's enrollment roster."""
+    _owned_course(session, actor, course_id)
+    enrollments = session.scalars(
+        select(Enrollment)
+        .where(Enrollment.course_id == course_id)
+        .order_by(Enrollment.user_id)
+    ).all()
+    return [
+        EnrollmentResponse(user_id=enrollment.user_id, course_id=enrollment.course_id)
+        for enrollment in enrollments
+    ]
 
 
 @router.post(

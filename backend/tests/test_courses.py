@@ -1,4 +1,4 @@
-"""Integration checks for the first course API slice."""
+"""Integration checks for the first course and enrollment API slices."""
 
 from __future__ import annotations
 
@@ -96,3 +96,60 @@ def test_course_list_contains_only_owned_or_enrolled_courses(client: TestClient)
     student_courses = client.get("/courses", headers=_actor_headers(student))
     assert student_courses.status_code == 200, student_courses.text
     assert student_courses.json() == []
+
+
+def test_only_course_owner_can_manage_idempotent_enrollment(client: TestClient) -> None:
+    professor = _development_professor()
+    other_professor = _add_user(email="other-professor@notesdb.test", role="professor")
+    student = _add_user(email="student@notesdb.test", role="student")
+
+    created = client.post(
+        "/courses",
+        headers=_actor_headers(professor),
+        json={"code": "MATH201", "title": "Linear Algebra", "term": "fall-2026"},
+    )
+    assert created.status_code == 201, created.text
+    course_id = created.json()["id"]
+
+    forbidden = client.post(
+        f"/courses/{course_id}/enrollments",
+        headers=_actor_headers(other_professor),
+        json={"user_id": student.id},
+    )
+    assert forbidden.status_code == 403
+
+    missing_user = client.post(
+        f"/courses/{course_id}/enrollments",
+        headers=_actor_headers(professor),
+        json={"user_id": 999_999},
+    )
+    assert missing_user.status_code == 404
+
+    first = client.post(
+        f"/courses/{course_id}/enrollments",
+        headers=_actor_headers(professor),
+        json={"user_id": student.id},
+    )
+    assert first.status_code == 201, first.text
+
+    repeated = client.post(
+        f"/courses/{course_id}/enrollments",
+        headers=_actor_headers(professor),
+        json={"user_id": student.id},
+    )
+    assert repeated.status_code == 200, repeated.text
+
+    roster = client.get(
+        f"/courses/{course_id}/enrollments", headers=_actor_headers(professor)
+    )
+    assert roster.status_code == 200, roster.text
+    assert roster.json() == [{"user_id": student.id, "course_id": course_id}]
+
+    forbidden_roster = client.get(
+        f"/courses/{course_id}/enrollments", headers=_actor_headers(other_professor)
+    )
+    assert forbidden_roster.status_code == 403
+
+    student_courses = client.get("/courses", headers=_actor_headers(student))
+    assert student_courses.status_code == 200, student_courses.text
+    assert [course["id"] for course in student_courses.json()] == [course_id]
