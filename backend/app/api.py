@@ -280,20 +280,25 @@ def _accessible_course(session: Session, actor: User, course_id: int) -> Course:
             status_code=status.HTTP_404_NOT_FOUND, detail="course not found"
         )
 
-    if course.owner_professor_id == actor.id:
-        return course
-
-    enrollment = session.scalar(
-        select(Enrollment).where(
-            Enrollment.course_id == course_id,
-            Enrollment.user_id == actor.id,
-        )
-    )
-    if enrollment is None:
+    if not _has_course_access(session, actor, course):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="course access denied"
         )
     return course
+
+
+def _has_course_access(session: Session, actor: User, course: Course) -> bool:
+    """Return whether an actor owns or is enrolled in the course."""
+    if course.owner_professor_id == actor.id:
+        return True
+
+    enrollment = session.scalar(
+        select(Enrollment).where(
+            Enrollment.course_id == course.id,
+            Enrollment.user_id == actor.id,
+        )
+    )
+    return enrollment is not None
 
 
 def _available_courses(session: Session, actor: User) -> list[Course]:
@@ -328,6 +333,29 @@ def _owned_course(session: Session, actor: User, course_id: int) -> Course:
             detail="course ownership is required",
         )
     return course
+
+
+def _can_view_note(session: Session, actor: User, note: Note) -> bool:
+    """Apply the initial author/private/course/public visibility policy."""
+    if note.author_id == actor.id:
+        return True
+    if note.visibility == "public":
+        return True
+    if note.visibility != "course":
+        return False
+
+    course = session.get(Course, note.course_id)
+    return course is not None and _has_course_access(session, actor, course)
+
+
+def _visible_note_or_not_found(session: Session, actor: User, note_id: int) -> Note:
+    """Return a visible note without leaking inaccessible note identifiers."""
+    note = session.get(Note, note_id)
+    if note is None or not _can_view_note(session, actor, note):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="note not found"
+        )
+    return note
 
 
 def _commit_or_database_unavailable(session: Session) -> None:
@@ -509,6 +537,42 @@ def list_enrollments(
         EnrollmentResponse(user_id=enrollment.user_id, course_id=enrollment.course_id)
         for enrollment in enrollments
     ]
+
+
+@router.get(
+    "/courses/{course_id}/notes",
+    response_model=list[NoteResponse],
+    tags=["notes"],
+)
+def list_course_notes(
+    course_id: int,
+    actor: CurrentActorDependency,
+    session: SessionDependency,
+) -> list[NoteResponse]:
+    """List visible notes in a course the actor may access."""
+    _accessible_course(session, actor, course_id)
+    notes = session.scalars(
+        select(Note)
+        .where(
+            Note.course_id == course_id,
+            or_(
+                Note.author_id == actor.id,
+                Note.visibility.in_(("course", "public")),
+            ),
+        )
+        .order_by(Note.created_at.desc(), Note.id.desc())
+    ).all()
+    return [_note_response(note) for note in notes]
+
+
+@router.get("/notes/{note_id}", response_model=NoteResponse, tags=["notes"])
+def get_note(
+    note_id: int,
+    actor: CurrentActorDependency,
+    session: SessionDependency,
+) -> NoteResponse:
+    """Return note metadata only when the visibility rule grants access."""
+    return _note_response(_visible_note_or_not_found(session, actor, note_id))
 
 
 @router.post(
