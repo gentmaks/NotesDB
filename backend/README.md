@@ -92,6 +92,24 @@ python -m pytest tests -q
 
 Start the local services first with `docker compose up -d db minio create-bucket`.
 
+## Start through the local launcher
+
+From the repository root, `./run-local.sh` starts PostgreSQL, applies the
+migrations, seeds the development fixture, and starts Uvicorn. It selects the
+object-storage mode from the effective `backend/.env` settings:
+
+- A non-empty `S3_ENDPOINT_URL` uses local Silo and starts its Docker service.
+- A blank `S3_ENDPOINT_URL` uses AWS S3. The launcher checks the configured
+  `AWS_PROFILE` with STS. If an assume-role session has expired, it follows the
+  profile's `source_profile`, opens `aws login` for that source profile, and
+  verifies the requested role before starting the API.
+
+The launcher does not require a bucket-listing permission merely to start; the
+application role may intentionally be limited to the object operations it
+needs. It exits instead of starting the API if authentication cannot be
+refreshed. Keep `AWS_PROFILE`, `AWS_REGION`, and `S3_BUCKET` in
+`backend/.env`; leave `S3_ENDPOINT_URL=` blank for AWS.
+
 ## Development identity, access, and upload API
 
 The initial API is for local development only. It uses the actor selected by
