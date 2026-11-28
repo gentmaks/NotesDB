@@ -21,13 +21,13 @@ if ! command -v python3 >/dev/null 2>&1; then
 fi
 
 if [[ ! -f .env ]]; then
-  cp .env.example .env
-  echo "Created .env from .env.example"
+  echo "Missing .env. Create it with this project's Docker and storage settings." >&2
+  exit 1
 fi
 
 if [[ ! -f backend/.env ]]; then
-  cp backend/.env.example backend/.env
-  echo "Created backend/.env from backend/.env.example"
+  echo "Missing backend/.env. Create it with the backend's database and storage settings." >&2
+  exit 1
 fi
 
 backend_env_value() {

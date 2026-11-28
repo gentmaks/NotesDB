@@ -234,7 +234,7 @@ class ObjectStorage:
         params: dict[str, str] = {"Bucket": self.bucket, "Key": key}
         if filename:
             params["ResponseContentDisposition"] = (
-                f"attachment; filename=\"{_safe_filename(filename)}\""
+                f'attachment; filename="{_safe_filename(filename)}"'
             )
         return self.client.generate_presigned_url(
             "get_object",
