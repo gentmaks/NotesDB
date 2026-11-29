@@ -9,6 +9,13 @@ from starlette.testclient import TestClient
 
 from app.database import get_session_factory
 from app.models import Note, NoteFile, ProcessingJob
+from app.vision import (
+    FakeVisionAdapter,
+    ImageAnalysisProcessingService,
+    MathBlock,
+    TranscriptionResult,
+)
+from app.worker import run_worker_once
 
 
 def _development_course_id(client: TestClient) -> int:
@@ -176,6 +183,72 @@ def test_note_status_exposes_only_a_safe_failure_message_to_its_author(
     assert response.json()["failure_message"] == (
         "Image processing failed. Please retry or contact support."
     )
+
+
+def test_image_pipeline_end_to_end_stores_and_serves_generated_tex(
+    client: TestClient, uploaded_objects: list[tuple[str, str]]
+) -> None:
+    image = b"private-handwritten-image"
+    course_id = _development_course_id(client)
+    created = client.post(
+        "/notes",
+        json={
+            "course_id": course_id,
+            "title": "End-to-end image notes",
+            "source_type": "image_pipeline",
+            "file": {
+                "kind": "original_image",
+                "filename": "lecture.webp",
+                "mime_type": "image/webp",
+                "size_bytes": len(image),
+                "sha256": hashlib.sha256(image).hexdigest(),
+            },
+        },
+    )
+    assert created.status_code == 201, created.text
+    payload = created.json()
+    uploaded_objects.append((payload["file"]["bucket"], payload["file"]["object_key"]))
+    with httpx.Client(trust_env=False, timeout=10) as storage_client:
+        uploaded = storage_client.put(
+            payload["upload"]["url"], content=image, headers=payload["upload"]["headers"]
+        )
+    assert uploaded.status_code == 200, uploaded.text
+    assert client.post(f"/note-files/{payload['file']['id']}/complete").status_code == 200
+
+    result = TranscriptionResult(
+        source_transcription="Velocity equals distance divided by time.",
+        outline=["Kinematics"],
+        sections=[],
+        math_blocks=[MathBlock(source="v = d / t")],
+        ambiguities=[],
+        confidence=0.95,
+    )
+    assert run_worker_once(ImageAnalysisProcessingService(FakeVisionAdapter(result=result))) is not None
+
+    session = get_session_factory()()
+    try:
+        note_id = payload["note"]["id"]
+        tex_file = session.query(NoteFile).filter_by(note_id=note_id, kind="tex_source").one()
+        source_file = session.get(NoteFile, payload["file"]["id"])
+        job = session.query(ProcessingJob).filter_by(note_id=note_id).one()
+        uploaded_objects.append((tex_file.bucket, tex_file.object_key))
+        assert source_file is not None
+        assert source_file.upload_state == "verified"
+        assert tex_file.upload_state == "verified"
+        assert tex_file.mime_type == "application/x-tex"
+        assert tex_file.original_filename == f"note-{note_id}.tex"
+        assert job.rendered_tex is not None
+        assert tex_file.size_bytes == len(job.rendered_tex.encode("utf-8"))
+        assert tex_file.sha256 == hashlib.sha256(job.rendered_tex.encode("utf-8")).hexdigest()
+    finally:
+        session.close()
+
+    downloaded = client.get(f"/note-files/{tex_file.id}/download")
+    assert downloaded.status_code == 200, downloaded.text
+    with httpx.Client(trust_env=False, timeout=10) as storage_client:
+        response = storage_client.get(downloaded.json()["download_url"])
+    assert response.status_code == 200, response.text
+    assert response.content == job.rendered_tex.encode("utf-8")
 
 
 def test_completion_without_an_uploaded_object_marks_file_failed(client: TestClient) -> None:
