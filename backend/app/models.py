@@ -13,6 +13,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Identity,
+    Integer,
     Numeric,
     String,
     Text,
@@ -178,6 +179,9 @@ class ProcessingJob(Base):
         Text, nullable=False, server_default="'queued'"
     )
     error: Mapped[str | None] = mapped_column(Text)
+    attempt_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default="0"
+    )
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
@@ -194,5 +198,6 @@ class ProcessingJob(Base):
             "status IN ('queued', 'running', 'succeeded', 'failed')",
             name="processing_jobs_status_check",
         ),
+        CheckConstraint("attempt_count >= 0", name="processing_jobs_attempt_count_check"),
         UniqueConstraint("note_id", "stage", name="processing_jobs_note_id_stage_key"),
     )
