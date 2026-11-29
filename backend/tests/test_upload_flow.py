@@ -8,7 +8,7 @@ import httpx
 from starlette.testclient import TestClient
 
 from app.database import get_session_factory
-from app.models import NoteFile
+from app.models import Note, NoteFile, ProcessingJob
 
 
 def _development_course_id(client: TestClient) -> int:
@@ -55,6 +55,127 @@ def test_create_note_rejects_an_unsupported_source_file_pair(client: TestClient)
 
     assert response.status_code == 422
     assert "supported upload combination" in response.json()["detail"]
+
+
+def test_image_pipeline_accepts_only_supported_image_types(client: TestClient) -> None:
+    course_id = _development_course_id(client)
+    for mime_type, filename in (
+        ("image/jpeg", "scan.jpg"),
+        ("image/png", "scan.png"),
+        ("image/webp", "scan.webp"),
+    ):
+        content = f"test-{mime_type}".encode()
+        response = client.post(
+            "/notes",
+            json={
+                "course_id": course_id,
+                "title": f"{mime_type} notes",
+                "source_type": "image_pipeline",
+                "file": {
+                    "kind": "original_image",
+                    "filename": filename,
+                    "mime_type": mime_type,
+                    "size_bytes": len(content),
+                    "sha256": hashlib.sha256(content).hexdigest(),
+                },
+            },
+        )
+        assert response.status_code == 201, response.text
+
+    unsupported = client.post(
+        "/notes",
+        json={
+            "course_id": course_id,
+            "title": "GIF notes",
+            "source_type": "image_pipeline",
+            "file": {
+                "kind": "original_image",
+                "filename": "scan.gif",
+                "mime_type": "image/gif",
+                "size_bytes": 3,
+                "sha256": hashlib.sha256(b"gif").hexdigest(),
+            },
+        },
+    )
+    assert unsupported.status_code == 422
+    assert "MIME type is not supported" in unsupported.json()["detail"]
+
+
+def test_verified_image_upload_queues_one_image_to_tex_job(
+    client: TestClient, uploaded_objects: list[tuple[str, str]]
+) -> None:
+    content = b"not-a-real-png-but-storage-verifies-it"
+    course_id = _development_course_id(client)
+    created = client.post(
+        "/notes",
+        json={
+            "course_id": course_id,
+            "title": "Queued handwritten notes",
+            "source_type": "image_pipeline",
+            "file": {
+                "kind": "original_image",
+                "filename": "lecture.png",
+                "mime_type": "image/png",
+                "size_bytes": len(content),
+                "sha256": hashlib.sha256(content).hexdigest(),
+            },
+        },
+    )
+    assert created.status_code == 201, created.text
+    payload = created.json()
+    uploaded_objects.append((payload["file"]["bucket"], payload["file"]["object_key"]))
+
+    with httpx.Client(trust_env=False, timeout=10) as storage_client:
+        uploaded = storage_client.put(
+            payload["upload"]["url"], content=content, headers=payload["upload"]["headers"]
+        )
+    assert uploaded.status_code == 200, uploaded.text
+
+    completed = client.post(f"/note-files/{payload['file']['id']}/complete")
+    assert completed.status_code == 200, completed.text
+    assert completed.json()["note"]["status"] == "queued"
+
+    # A browser retry must not create another durable item of work.
+    repeated = client.post(f"/note-files/{payload['file']['id']}/complete")
+    assert repeated.status_code == 200, repeated.text
+
+    session = get_session_factory()()
+    try:
+        jobs = session.query(ProcessingJob).filter_by(note_id=payload["note"]["id"]).all()
+        assert len(jobs) == 1
+        assert jobs[0].stage == "image_to_tex"
+        assert jobs[0].status == "queued"
+    finally:
+        session.close()
+
+
+def test_note_status_exposes_only_a_safe_failure_message_to_its_author(
+    client: TestClient,
+) -> None:
+    course_id = _development_course_id(client)
+    actor_id = client.get("/me").json()["id"]
+    session = get_session_factory()()
+    try:
+        note = Note(
+            author_id=actor_id,
+            course_id=course_id,
+            title="Failed image conversion",
+            source_type="image_pipeline",
+            status="failed",
+            visibility="private",
+        )
+        session.add(note)
+        session.commit()
+        session.refresh(note)
+    finally:
+        session.close()
+
+    response = client.get(f"/notes/{note.id}")
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == "failed"
+    assert response.json()["failure_message"] == (
+        "Image processing failed. Please retry or contact support."
+    )
 
 
 def test_completion_without_an_uploaded_object_marks_file_failed(client: TestClient) -> None:
