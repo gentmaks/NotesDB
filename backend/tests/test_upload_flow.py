@@ -8,7 +8,7 @@ import httpx
 from starlette.testclient import TestClient
 
 from app.database import get_session_factory
-from app.models import NoteFile, ProcessingJob
+from app.models import Note, NoteFile, ProcessingJob
 
 
 def _development_course_id(client: TestClient) -> int:
@@ -147,6 +147,35 @@ def test_verified_image_upload_queues_one_image_to_tex_job(
         assert jobs[0].status == "queued"
     finally:
         session.close()
+
+
+def test_note_status_exposes_only_a_safe_failure_message_to_its_author(
+    client: TestClient,
+) -> None:
+    course_id = _development_course_id(client)
+    actor_id = client.get("/me").json()["id"]
+    session = get_session_factory()()
+    try:
+        note = Note(
+            author_id=actor_id,
+            course_id=course_id,
+            title="Failed image conversion",
+            source_type="image_pipeline",
+            status="failed",
+            visibility="private",
+        )
+        session.add(note)
+        session.commit()
+        session.refresh(note)
+    finally:
+        session.close()
+
+    response = client.get(f"/notes/{note.id}")
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == "failed"
+    assert response.json()["failure_message"] == (
+        "Image processing failed. Please retry or contact support."
+    )
 
 
 def test_completion_without_an_uploaded_object_marks_file_failed(client: TestClient) -> None:
