@@ -140,7 +140,13 @@ class ImageAnalysisProcessingService(ProcessingService):
             # Adapter implementations must honor the typed contract even when
             # a provider SDK returns a plain dict-like object at runtime.
             validated = TranscriptionResult.model_validate(result)
+            # Import here to keep the provider-neutral structured contract
+            # available to the deterministic renderer without a module cycle.
+            from app.tex import extracted_text, render_tex_document
+
             job.result = validated.model_dump(mode="json")
+            job.rendered_tex = render_tex_document(validated)
+            note.extracted_text = extracted_text(validated)
             session.commit()
         except Exception:
             session.rollback()

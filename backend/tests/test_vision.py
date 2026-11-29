@@ -99,9 +99,14 @@ def test_vision_service_uses_verified_private_bytes_and_persists_result() -> Non
     session = get_session_factory()()
     try:
         stored_job = session.get(ProcessingJob, job.id)
+        stored_note = session.get(Note, job.note_id)
         assert stored_job is not None
         assert stored_job.status == "succeeded"
         assert stored_job.result == _result().model_dump(mode="json")
+        assert stored_job.rendered_tex is not None
+        assert "Transcribed notes" in stored_job.rendered_tex
+        assert stored_note is not None
+        assert "Newton's second law" in stored_note.extracted_text
     finally:
         session.close()
 

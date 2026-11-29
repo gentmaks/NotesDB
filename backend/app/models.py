@@ -180,6 +180,7 @@ class ProcessingJob(Base):
     )
     error: Mapped[str | None] = mapped_column(Text)
     result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    rendered_tex: Mapped[str | None] = mapped_column(Text)
     attempt_count: Mapped[int] = mapped_column(
         Integer, nullable=False, server_default="0"
     )
