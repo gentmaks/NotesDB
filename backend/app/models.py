@@ -108,7 +108,7 @@ class Note(Base):
             "source_type IN ('typeset', 'image_pipeline')", name="notes_source_type_check"
         ),
         CheckConstraint(
-            "status IN ('processing', 'needs_review', 'published', 'failed')",
+            "status IN ('queued', 'processing', 'needs_review', 'published', 'failed')",
             name="notes_status_check",
         ),
         CheckConstraint(
@@ -161,4 +161,38 @@ class NoteFile(Base):
             name="note_files_alt_text_status_check",
         ),
         UniqueConstraint("bucket", "object_key", name="note_files_bucket_object_key_key"),
+    )
+
+
+class ProcessingJob(Base):
+    """A durable, independently claimable step in a note-processing workflow."""
+
+    __tablename__ = "processing_jobs"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    note_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("notes.id", ondelete="CASCADE"), nullable=False
+    )
+    stage: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default="'queued'"
+    )
+    error: Mapped[str | None] = mapped_column(Text)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "stage IN ('ocr', 'latex', 'topic_tagging', 'compile', "
+            "'accessibility_check', 'image_to_tex')",
+            name="processing_jobs_stage_check",
+        ),
+        CheckConstraint(
+            "status IN ('queued', 'running', 'succeeded', 'failed')",
+            name="processing_jobs_status_check",
+        ),
+        UniqueConstraint("note_id", "stage", name="processing_jobs_note_id_stage_key"),
     )

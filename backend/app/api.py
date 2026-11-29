@@ -10,13 +10,14 @@ from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import or_, select
+from sqlalchemy.dialects.postgresql import insert as postgres_insert
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.auth import CurrentActorDependency
 from app.config import Settings, get_settings
 from app.database import check_database_connection, get_db_session
-from app.models import Course, Enrollment, Note, NoteFile, User
+from app.models import Course, Enrollment, Note, NoteFile, ProcessingJob, User
 from app.storage import ObjectInspection, get_storage
 
 
@@ -134,6 +135,7 @@ class NoteResponse(BaseModel):
     source_type: str
     status: str
     visibility: str
+    failure_message: str | None = None
 
 
 class NoteFileResponse(BaseModel):
@@ -202,7 +204,7 @@ _UPLOAD_SPECS: dict[tuple[str, str], dict[str, set[str]]] = {
 }
 
 
-def _note_response(note: Note) -> NoteResponse:
+def _note_response(note: Note, *, include_failure_message: bool = False) -> NoteResponse:
     return NoteResponse(
         id=note.id,
         author_id=note.author_id,
@@ -212,7 +214,21 @@ def _note_response(note: Note) -> NoteResponse:
         source_type=note.source_type,
         status=note.status,
         visibility=note.visibility,
+        failure_message=(
+            "Image processing failed. Please retry or contact support."
+            if include_failure_message and note.status == "failed"
+            else None
+        ),
     )
+
+
+def _authorized_note_response(actor: User, note: Note) -> NoteResponse:
+    """Return processing failure information only to the note's author.
+
+    Job errors can contain useful operational detail, so API clients receive a
+    stable, safe message instead of raw worker errors.
+    """
+    return _note_response(note, include_failure_message=note.author_id == actor.id)
 
 
 def _course_response(course: Course) -> CourseSummary:
@@ -394,6 +410,22 @@ def _commit_or_database_unavailable(session: Session) -> None:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="database update could not be completed",
         ) from exc
+
+
+def _enqueue_image_processing_job(session: Session, note: Note) -> None:
+    """Queue one image-to-TeX job without duplicating repeated completions.
+
+    The unique database constraint and PostgreSQL ``ON CONFLICT`` make this
+    safe even if a browser retries completion while another request is in
+    flight. This API route only creates durable work; it never runs a worker
+    or invokes a model.
+    """
+    session.execute(
+        postgres_insert(ProcessingJob)
+        .values(note_id=note.id, stage="image_to_tex", status="queued")
+        .on_conflict_do_nothing(constraint="processing_jobs_note_id_stage_key")
+    )
+    note.status = "queued"
 
 
 def _mark_upload_failed(session: Session, note_file: NoteFile, reason: str) -> None:
@@ -589,7 +621,7 @@ def list_course_notes(
         )
         .order_by(Note.created_at.desc(), Note.id.desc())
     ).all()
-    return [_note_response(note) for note in notes]
+    return [_authorized_note_response(actor, note) for note in notes]
 
 
 @router.get("/notes/{note_id}", response_model=NoteResponse, tags=["notes"])
@@ -599,7 +631,7 @@ def get_note(
     session: SessionDependency,
 ) -> NoteResponse:
     """Return note metadata only when the visibility rule grants access."""
-    return _note_response(_visible_note_or_not_found(session, actor, note_id))
+    return _authorized_note_response(actor, _visible_note_or_not_found(session, actor, note_id))
 
 
 @router.get(
@@ -628,7 +660,7 @@ def download_note_file(
         ) from exc
 
     return NoteFileDownloadResponse(
-        note=_note_response(note),
+        note=_authorized_note_response(actor, note),
         file=_file_response(note_file),
         download_url=download_url,
         expires_in=settings.upload_url_ttl_seconds,
@@ -709,7 +741,7 @@ def create_note_with_upload(
         ) from exc
 
     return CreateNoteResponse(
-        note=_note_response(note),
+        note=_authorized_note_response(actor, note),
         file=_file_response(note_file),
         upload=UploadTargetResponse(
             url=target.url,
@@ -749,7 +781,7 @@ def complete_note_file_upload(
 
     if note_file.upload_state == "verified":
         return CompleteUploadResponse(
-            note=_note_response(note), file=_file_response(note_file)
+            note=_authorized_note_response(actor, note), file=_file_response(note_file)
         )
     if note_file.upload_state != "pending":
         raise HTTPException(
@@ -787,9 +819,11 @@ def complete_note_file_upload(
     note_file.upload_state = "verified"
     note_file.upload_verified_at = now
     note_file.upload_failure_reason = None
+    if note.source_type == "image_pipeline" and note_file.kind == "original_image":
+        _enqueue_image_processing_job(session, note)
     _commit_or_database_unavailable(session)
     return CompleteUploadResponse(
-        note=_note_response(note), file=_file_response(note_file)
+        note=_authorized_note_response(actor, note), file=_file_response(note_file)
     )
 
 
@@ -841,7 +875,7 @@ def latest_note_download(
         ) from exc
 
     return LatestNoteDownloadResponse(
-        note=_note_response(note),
+        note=_authorized_note_response(actor, note),
         file=_file_response(note_file),
         download_url=download_url,
         expires_in=settings.upload_url_ttl_seconds,
