@@ -179,6 +179,7 @@ class ProcessingJob(Base):
         Text, nullable=False, server_default="'queued'"
     )
     error: Mapped[str | None] = mapped_column(Text)
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     attempt_count: Mapped[int] = mapped_column(
         Integer, nullable=False, server_default="0"
     )

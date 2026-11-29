@@ -177,6 +177,20 @@ class ObjectStorage:
             metadata_sha256=metadata_sha256,
         )
 
+    def read_bytes(self, *, key: str) -> bytes:
+        """Read a private object for trusted backend processing only.
+
+        This deliberately uses the storage API rather than generating a URL,
+        so image-processing providers never receive a permanent or public
+        location for a user's uploaded note.
+        """
+        response = self.client.get_object(Bucket=self.bucket, Key=key)
+        body = response["Body"]
+        try:
+            return body.read()
+        finally:
+            body.close()
+
     def _head_object(self, key: str) -> dict:
         """Request an S3 checksum, with a compatibility fallback for MinIO."""
         try:
