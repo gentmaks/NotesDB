@@ -1,0 +1,249 @@
+{
+  "note": "Temporary test data for NotesDB until the database is seeded. Source: Colby course pages shared by the professor.",
+  "courses": [
+    {
+      "id": "cs381-f23",
+      "name": "CS 381 (Fall 2023)",
+      "source_page": "https://cs.colby.edu/courses/F23/cs381/",
+      "notes": [
+        {
+          "lecture": 1,
+          "title": "Intro to Game Theory",
+          "date": "2023-09-12",
+          "author": null,
+          "file_type": "pdf",
+          "format": "PDF",
+          "path": "cs381-f23/lect01-intro-to-game-theory/lect1.pdf",
+          "source_url": "https://cs.colby.edu/courses/F23/cs381/scribeNotes/lect1.pdf"
+        },
+        {
+          "lecture": 2,
+          "title": "Mixed Nash Equilibria",
+          "date": "2023-09-14",
+          "author": null,
+          "file_type": "pdf",
+          "format": "PDF",
+          "path": "cs381-f23/lect02-mixed-nash-equilibria/lect2.pdf",
+          "source_url": "https://cs.colby.edu/courses/F23/cs381/scribeNotes/lect2.pdf"
+        },
+        {
+          "lecture": 3,
+          "title": "Experts' Game",
+          "date": "2023-09-19",
+          "author": null,
+          "file_type": "pdf",
+          "format": "PDF",
+          "path": "cs381-f23/lect03-experts-game/lect3.pdf",
+          "source_url": "https://cs.colby.edu/courses/F23/cs381/scribeNotes/lect3.pdf"
+        },
+        {
+          "lecture": 4,
+          "title": "Multiplicative Weights Algorithm",
+          "date": "2023-09-21",
+          "author": null,
+          "file_type": "pdf",
+          "format": "PDF",
+          "path": "cs381-f23/lect04-multiplicative-weights-algorithm/lect3.pdf",
+          "source_url": "https://cs.colby.edu/courses/F23/cs381/scribeNotes/lect3.pdf"
+        },
+        {
+          "lecture": 6,
+          "title": "Quantifying Inefficiency of Equilibria",
+          "date": "2023-09-28",
+          "author": null,
+          "file_type": "pdf",
+          "format": "PDF",
+          "path": "cs381-f23/lect06-quantifying-inefficiency-of-equilibria/lect6.pdf",
+          "source_url": "https://cs.colby.edu/courses/F23/cs381/scribeNotes/lect6.pdf"
+        },
+        {
+          "lecture": 7,
+          "title": "Inefficiency of Equilibria in the Local Connection Game",
+          "date": "2023-10-03",
+          "author": "Green",
+          "file_type": "pdf",
+          "format": "PDF",
+          "path": "cs381-f23/lect07-inefficiency-of-equilibria-in-the-local-connection-green/lect7_Green.pdf",
+          "source_url": "https://cs.colby.edu/courses/F23/cs381/scribeNotes/lect7_Green.pdf"
+        },
+        {
+          "lecture": 7,
+          "title": "Inefficiency of Equilibria in the Local Connection Game",
+          "date": "2023-10-03",
+          "author": "Gabrielsen",
+          "file_type": "pdf",
+          "format": "PDF",
+          "path": "cs381-f23/lect07-inefficiency-of-equilibria-in-the-local-connection-gabrielsen/lect7_Thor.pdf",
+          "source_url": "https://cs.colby.edu/courses/F23/cs381/scribeNotes/lect7_Thor.pdf"
+        },
+        {
+          "lecture": 8,
+          "title": "Potential Games",
+          "date": "2023-10-05",
+          "author": null,
+          "file_type": "pdf",
+          "format": "PDF",
+          "path": "cs381-f23/lect08-potential-games/lect8.pdf",
+          "source_url": "https://cs.colby.edu/courses/F23/cs381/scribeNotes/lect8.pdf"
+        },
+        {
+          "lecture": 10,
+          "title": "Mechanism Design (Arrow's Theorem and Corollaries)",
+          "date": "2023-10-17",
+          "author": null,
+          "file_type": "pdf",
+          "format": "PDF",
+          "path": "cs381-f23/lect10-mechanism-design-arrow-s-theorem-and-corollaries/lect10.pdf",
+          "source_url": "https://cs.colby.edu/courses/F23/cs381/scribeNotes/lect10.pdf"
+        },
+        {
+          "lecture": 13,
+          "title": "Mechanism Design (Vickrey-Clarke-Groves mechanisms)",
+          "date": "2023-10-26",
+          "author": null,
+          "file_type": "pdf",
+          "format": "PDF",
+          "path": "cs381-f23/lect13-mechanism-design-vickrey-clarke-groves-mechanisms/lect13.pdf",
+          "source_url": "https://cs.colby.edu/courses/F23/cs381/scribeNotes/lect13.pdf"
+        },
+        {
+          "lecture": 14,
+          "title": "Online Min Weight Matching",
+          "date": "2023-11-07",
+          "author": null,
+          "file_type": "pdf",
+          "format": "PDF",
+          "path": "cs381-f23/lect14-online-min-weight-matching/lect14.pdf",
+          "source_url": "https://cs.colby.edu/courses/F23/cs381/scribeNotes/lect14.pdf"
+        }
+      ]
+    },
+    {
+      "id": "cs375-f26",
+      "name": "CS 375 (Fall 2026)",
+      "source_page": "https://cs.colby.edu/courses/F26/cs375/",
+      "notes": [
+        {
+          "lecture": 12,
+          "title": "Dynamic Programming: Maximum Weight Independent Set, Rod Cutting",
+          "date": "2026-10-26",
+          "author": "Jacob Choi",
+          "file_type": "pdf",
+          "format": "LaTeX-typeset PDF",
+          "path": "cs375-f26/lect12-2026-10-26/notes10_26_Jacob.pdf",
+          "source_url": "https://cs.colby.edu/courses/F26/cs375/scribenotes/notes10_26_Jacob.pdf"
+        },
+        {
+          "lecture": 13,
+          "title": "Dynamic Programming: Maximum Weight Interval Selection, Subset Sum",
+          "date": "2026-10-28",
+          "author": "Lukas Gramss",
+          "file_type": "pdf",
+          "format": "LaTeX-typeset PDF",
+          "path": "cs375-f26/lect13-2026-10-28/notes10_28_Lukas.pdf",
+          "source_url": "https://cs.colby.edu/courses/F26/cs375/scribenotes/notes10_28_Lukas.pdf"
+        },
+        {
+          "lecture": 13,
+          "title": "Dynamic Programming: Maximum Weight Interval Selection, Subset Sum",
+          "date": "2026-10-28",
+          "author": "Nick Berney",
+          "file_type": "pdf",
+          "format": "LaTeX-typeset PDF",
+          "path": "cs375-f26/lect13-2026-10-28/notes10_28_Nick.pdf",
+          "source_url": "https://cs.colby.edu/courses/F26/cs375/scribenotes/notes10_28_Nick.pdf"
+        },
+        {
+          "lecture": 14,
+          "title": "Dynamic Programming: Longest Increasing Subsequence",
+          "date": "2026-11-02",
+          "author": "Papa Yaw Owusu",
+          "file_type": "pdf",
+          "format": "LaTeX-typeset PDF",
+          "path": "cs375-f26/lect14-2026-11-02/notes11_02_Papa.pdf",
+          "source_url": "https://cs.colby.edu/courses/F26/cs375/scribenotes/notes11_02_Papa.pdf"
+        },
+        {
+          "lecture": 15,
+          "title": "Dynamic Programming: Palindrome, Longest Common Subsequence",
+          "date": "2026-11-04",
+          "author": "Daniel Gil",
+          "file_type": "pdf",
+          "format": "LaTeX-typeset PDF",
+          "path": "cs375-f26/lect15-2026-11-04/notes11_4_Daniel.pdf",
+          "source_url": "https://cs.colby.edu/courses/F26/cs375/scribenotes/notes11_4_Daniel.pdf"
+        },
+        {
+          "lecture": 15,
+          "title": "Dynamic Programming: Palindrome, Longest Common Subsequence",
+          "date": "2026-11-04",
+          "author": "Quinn Nguyen",
+          "file_type": "pdf",
+          "format": "LaTeX-typeset PDF",
+          "path": "cs375-f26/lect15-2026-11-04/notes11_4_Quinn.pdf",
+          "source_url": "https://cs.colby.edu/courses/F26/cs375/scribenotes/notes11_4_Quinn.pdf"
+        },
+        {
+          "lecture": 16,
+          "title": "Dynamic Programming: Max Value Independent Set (Trees and Graphs), Traveling Salesman",
+          "date": "2026-11-09",
+          "author": "Christina Long",
+          "file_type": "pdf",
+          "format": "LaTeX-typeset PDF",
+          "path": "cs375-f26/lect16-2026-11-09/notes11_9_Christina.pdf",
+          "source_url": "https://cs.colby.edu/courses/F26/cs375/scribenotes/notes11_9_Christina.pdf"
+        },
+        {
+          "lecture": 17,
+          "title": "Dynamic Programming",
+          "date": "2026-11-11",
+          "author": "Allison Rodriguez",
+          "file_type": "pdf",
+          "format": "LaTeX-typeset PDF",
+          "path": "cs375-f26/lect17-2026-11-11/notes11_11_Allison.pdf",
+          "source_url": "https://cs.colby.edu/courses/F26/cs375/scribenotes/notes11_11_Allison.pdf"
+        },
+        {
+          "lecture": 18,
+          "title": "Network Flow, Ford-Fulkerson, Bipartite Matching",
+          "date": "2026-11-16",
+          "author": "Glory Mahenge",
+          "file_type": "pdf",
+          "format": "LaTeX-typeset PDF",
+          "path": "cs375-f26/lect18-2026-11-16/notes11_16_Glory.pdf",
+          "source_url": "https://cs.colby.edu/courses/F26/cs375/scribenotes/notes11_16_Glory.pdf"
+        },
+        {
+          "lecture": 19,
+          "title": "Decision Problems and Reductions, Reducing Circulation to Flow",
+          "date": "2026-11-18",
+          "author": "Angelina Zhu",
+          "file_type": "pdf",
+          "format": "LaTeX-typeset PDF",
+          "path": "cs375-f26/lect19-2026-11-18/notes11_18_Angelina.pdf",
+          "source_url": "https://cs.colby.edu/courses/F26/cs375/scribenotes/notes11_18_Angelina.pdf"
+        },
+        {
+          "lecture": 20,
+          "title": "Complexity Classes, Cook-Levin, NP-Hardness of Vertex Cover",
+          "date": "2026-11-30",
+          "author": "Azra Karatan",
+          "file_type": "pdf",
+          "format": "LaTeX-typeset PDF",
+          "path": "cs375-f26/lect20-2026-11-30/notes11_30_Azra.pdf",
+          "source_url": "https://cs.colby.edu/courses/F26/cs375/scribenotes/notes11_30_Azra.pdf"
+        },
+        {
+          "lecture": 20,
+          "title": "Complexity Classes, Cook-Levin, NP-Hardness of Vertex Cover",
+          "date": "2026-11-30",
+          "author": "Rose Agyapong",
+          "file_type": "pdf",
+          "format": "LaTeX-typeset PDF",
+          "path": "cs375-f26/lect20-2026-11-30/notes11_30_Rose.pdf",
+          "source_url": "https://cs.colby.edu/courses/F26/cs375/scribenotes/notes11_30_Rose.pdf"
+        }
+      ]
+    }
+  ]
+}
