@@ -1,0 +1,64 @@
+/*
+ * Design tokens. These mirror the "Colby brand" variable collection in the
+ * Figma file one to one (color/indigo -> --color-indigo). Change a value here
+ * only when it changes in Figma.
+ */
+:root {
+  /* Colby colours, read from colby.edu */
+  --color-indigo: #012169;
+  --color-azure: #0646c3;
+  --color-gold: #eeb808;
+  --color-cloud: #eef4ff;
+  --color-snow: #f2f6f9;
+  --color-stone: #b5b5b5;
+  --color-coal: #0f0f0f;
+  --color-white: #ffffff;
+
+  /* Derived neutrals */
+  --color-ink: #0f1b3d; /* body text */
+  --color-slate: #4d6496; /* secondary text */
+  --color-border: #8090b4; /* control outlines */
+  --color-divider: #ccd3e1; /* hairlines, card outlines */
+  --color-sky: #6d97f2;
+  --color-mist: #c9d6f5;
+
+  /* Translucent tints */
+  --color-tint: rgb(6 70 195 / 0.14);
+  --color-tint-border: rgb(6 70 195 / 0.35);
+  --color-tint-selected: rgb(6 70 195 / 0.12);
+  --color-soft-navy: rgb(1 33 105 / 0.08);
+  --color-soft-navy-border: rgb(1 33 105 / 0.22);
+
+  /* Type. Body is Libre Franklin; headings of 20px and up are Archivo at
+     112.5% width, weight 600. Figma's automatic line height is the font's own
+     metric rounded to a whole pixel: Libre Franklin = round(size * 1.212),
+     Archivo = round(size * 1.088). Styles spell the pair out, e.g. 15px/18px. */
+  --font-body: "Libre Franklin Variable", "Libre Franklin", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: "Archivo Variable", "Archivo", "Libre Franklin Variable", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Page frame: screens are drawn 1440 wide with 64px side padding. */
+  --page-max: 1440px;
+  --page-pad-x: 64px;
+  --page-pad-y: 48px;
+
+  --radius-control: 6px;
+  --radius-card: 8px;
+
+  --ease: cubic-bezier(0.75, 0, 0.25, 1);
+}
+
+/*
+ * Settings > Contrast > High: pure black text on white with black outlines.
+ * Azure stays for links, selection and focus (it is 8.6:1 on white).
+ */
+:root[data-contrast="high"] {
+  --color-ink: #000000;
+  --color-slate: #000000;
+  --color-indigo: #000000;
+  --color-border: #000000;
+  --color-divider: #000000;
+  --color-soft-navy: #ffffff;
+  --color-soft-navy-border: #000000;
+  --color-tint-border: #0646c3;
+}

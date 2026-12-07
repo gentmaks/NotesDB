@@ -1,0 +1,81 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+  width: 100%;
+  padding: var(--page-pad-y) var(--page-pad-x);
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.header .titles {
+  width: auto;
+}
+
+.titleText {
+  position: relative;
+  display: inline-block;
+}
+/* The notebook sits just right of the title, a little above its middle. */
+.notebook {
+  position: absolute;
+  left: calc(100% + 14px);
+  top: -5.5px;
+  pointer-events: none;
+}
+
+.sub {
+  font: 400 16px/19px var(--font-body);
+  color: var(--color-slate);
+}
+
+.filter {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.action {
+  font: 500 13px/16px var(--font-body);
+  color: var(--color-azure);
+}
+.action:hover {
+  text-decoration: underline;
+}
+
+/* The row's "more actions" button. */
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-control);
+  background: var(--color-white);
+  color: var(--color-slate);
+  cursor: pointer;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease);
+}
+.more:hover,
+.more[aria-expanded="true"] {
+  background: var(--color-cloud);
+  color: var(--color-indigo);
+}
+
+.none {
+  padding: 24px 0;
+  font: 400 15px/18px var(--font-body);
+  color: var(--color-slate);
+}

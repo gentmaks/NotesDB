@@ -1,0 +1,28 @@
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hint,
+.chosen {
+  min-width: 0;
+  font: 400 13px/16px var(--font-body);
+  color: var(--color-slate);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chosen {
+  color: var(--color-ink);
+}
+
+.problem {
+  font: 400 13px/16px var(--font-body);
+  color: var(--color-ink);
+}
+/* The alert region stays in the page so it is announced; it takes no room while empty. */
+.problem:empty {
+  display: none;
+}

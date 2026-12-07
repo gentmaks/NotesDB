@@ -1,0 +1,114 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  float: left; /* lets the legend take part in the flex gap */
+  width: 100%;
+  padding: 0;
+  font: 500 13px/16px var(--font-body);
+  color: var(--color-ink);
+}
+
+.legendSection {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font: 600 16px/19px var(--font-body);
+  color: var(--color-indigo);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.tile {
+  position: relative;
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+  transition: border-color 160ms var(--ease);
+}
+.tile:hover {
+  border-color: var(--color-border);
+}
+/* The selected tile's outline is 2px, as drawn. */
+.on,
+.on:hover {
+  border: 2px solid var(--color-azure);
+}
+
+.input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.tile:has(.input:focus-visible) {
+  outline: 2px solid var(--color-azure);
+  outline-offset: 2px;
+}
+
+.mark {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--color-slate);
+  border-radius: 999px;
+}
+.on .mark {
+  border-color: var(--color-azure);
+}
+.on .mark::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-azure);
+}
+
+.text {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.title {
+  font: 500 16px/19px var(--font-body);
+  color: var(--color-ink);
+}
+.description {
+  font: 400 13px/16px var(--font-body);
+  color: var(--color-slate);
+}
+
+@media (max-width: 720px) {
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

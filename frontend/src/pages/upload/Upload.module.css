@@ -1,0 +1,252 @@
+/* Shared by the upload steps (6.1 to 6.4) and "Edit details". */
+.page {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 56px 24px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 760px;
+  max-width: 100%;
+}
+
+.titleText {
+  position: relative;
+  display: inline-block;
+}
+.snap {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: -8px;
+  pointer-events: none;
+}
+.pencil {
+  position: absolute;
+  left: calc(100% + 6.5px);
+  top: -7px;
+  pointer-events: none;
+}
+
+/* ---- Drop zone ---- */
+.drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 65px 33px;
+  border-radius: var(--radius-card);
+  text-align: center;
+  transition: background-color 160ms var(--ease);
+}
+.dropCompact {
+  padding-block: 29px;
+}
+/* The dashed outline is drawn as SVG so the dashes are 6px long with 6px gaps, as in Figma, in every browser. */
+.dropOutline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.dropOutline rect {
+  x: 0.5px;
+  y: 0.5px;
+  width: calc(100% - 1px);
+  height: calc(100% - 1px);
+  rx: 7.5px;
+  fill: none;
+  stroke: var(--color-azure);
+  stroke-width: 1px;
+  stroke-dasharray: 6 6;
+}
+.dropOver {
+  background: var(--color-cloud);
+}
+.dropHint {
+  font: 400 14px/17px var(--font-body);
+  color: var(--color-slate);
+}
+/* Centre sits 48px in from the right edge and 4px below the top edge. */
+.dropSticker {
+  position: absolute;
+  top: -26px;
+  right: 18px;
+  pointer-events: none;
+}
+
+/* ---- File list ---- */
+.files {
+  display: flex;
+  flex-direction: column;
+}
+.filesCaption {
+  font: 400 13px/16px var(--font-body);
+  color: var(--color-slate);
+}
+.file {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+.file[draggable="true"] {
+  cursor: grab;
+}
+.fileDragging {
+  opacity: 0.5;
+}
+.thumb {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  background: var(--color-cloud);
+  font: 500 11px/14px var(--font-body);
+  color: var(--color-slate);
+  text-transform: uppercase;
+  overflow: hidden;
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fileMain {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fileName {
+  font: 500 15px/18px var(--font-body);
+  color: var(--color-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fileMeta {
+  font: 400 13px/16px var(--font-body);
+  color: var(--color-slate);
+}
+.fileProblem {
+  font: 400 13px/16px var(--font-body);
+  color: var(--color-ink);
+}
+.fileAction {
+  flex-shrink: 0;
+  font: 500 13px/16px var(--font-body);
+  color: var(--color-azure);
+}
+.fileAction:hover {
+  text-decoration: underline;
+}
+/* Keyboard way to reorder pages; shown when a row is hovered or focused. */
+.order {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+}
+.file:hover .order,
+.file:focus-within .order {
+  opacity: 1;
+}
+.order button {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  font: 500 13px/16px var(--font-body);
+  color: var(--color-slate);
+  text-align: center;
+}
+.order button:hover:not(:disabled) {
+  background: var(--color-cloud);
+  color: var(--color-ink);
+}
+.order button:disabled {
+  opacity: 0.35;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ---- Details (6.3) ---- */
+.pair {
+  display: flex;
+  gap: 16px;
+}
+.pair > :first-child {
+  flex: 1 0 0;
+}
+.pair > :last-child {
+  flex: 0 0 240px;
+}
+
+.topicField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fieldLabel {
+  font: 500 13px/16px var(--font-body);
+  color: var(--color-ink);
+}
+.topicBox {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 45px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+.topicTrigger {
+  display: flex;
+  align-items: center;
+  font: 400 14px/17px var(--font-body);
+  color: var(--color-slate);
+  white-space: nowrap;
+}
+.topicRemove {
+  font: inherit;
+  color: inherit;
+  white-space: pre;
+}
+.fieldHelp {
+  font: 400 13px/16px var(--font-body);
+  color: var(--color-slate);
+}
+.subTopic {
+  padding-left: 14px;
+}
+
+.formError {
+  font: 500 14px/17px var(--font-body);
+  color: var(--color-indigo);
+}
+
+@media (max-width: 720px) {
+  .pair {
+    flex-direction: column;
+  }
+  .pair > :last-child {
+    flex-basis: auto;
+  }
+}

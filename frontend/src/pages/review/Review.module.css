@@ -1,0 +1,540 @@
+/* Processing and review (Figma 7.1 to 7.5). The centred screens reuse the upload column. */
+
+.page {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  padding: 36px 48px;
+}
+
+/* ---- Header ---- */
+.header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.titleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.subtitle {
+  font: 400 16px/19px var(--font-body);
+  color: var(--color-slate);
+}
+.hourglass {
+  position: absolute;
+  top: 7px;
+  right: 14px;
+  pointer-events: none;
+}
+
+.note {
+  font: 400 14px/17px var(--font-body);
+  color: var(--color-slate);
+}
+.paneTitle {
+  font: 600 16px/19px var(--font-body);
+  color: var(--color-indigo);
+}
+.footerGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ---- Processing (7.1) ---- */
+.steps {
+  display: flex;
+  flex-direction: column;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+.stepMark {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font: 500 13px/16px var(--font-body);
+  color: var(--color-ink);
+}
+.stepMarkDone {
+  background: var(--color-indigo);
+  color: var(--color-white);
+}
+.stepMain {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.stepTitle {
+  font: 500 16px/19px var(--font-body);
+  color: var(--color-ink);
+}
+.stepTitleWaiting {
+  font: 400 16px/19px var(--font-body);
+  color: var(--color-slate);
+}
+.stepDetail,
+.stepState {
+  font: 400 13px/16px var(--font-body);
+  color: var(--color-slate);
+}
+.processingFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 100px;
+}
+
+/* ---- Processing failed (7.5) ---- */
+.failedColumn {
+  position: relative;
+}
+.sadMule {
+  position: absolute;
+  top: 11px;
+  right: 8px;
+  pointer-events: none;
+}
+.errorBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.errorLabel {
+  font: 500 13px/16px var(--font-body);
+  color: var(--color-slate);
+}
+.errorDetail {
+  font: 400 15px/18px var(--font-body);
+  color: var(--color-slate);
+}
+
+/* ---- Check the transcription (7.2) ---- */
+.compare {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+.pane {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.photoHead,
+.paneHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.photoTools {
+  display: flex;
+  gap: 15px;
+  font: 400 13px/16px var(--font-body);
+  color: var(--color-slate);
+  white-space: nowrap;
+}
+.toolGroup {
+  display: flex;
+  gap: 6px;
+}
+.toolGroup button {
+  font: inherit;
+  color: inherit;
+}
+.toolGroup button:hover:not(:disabled) {
+  color: var(--color-azure);
+}
+.toolGroup button:disabled {
+  cursor: default;
+}
+
+.photoBox {
+  height: 520px;
+  border-radius: 4px;
+  background: var(--color-cloud);
+  overflow: auto;
+}
+.photoSheet {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 100%;
+  min-height: 100%;
+}
+.photoSheet img {
+  display: block;
+  width: 100%;
+}
+.photoMissing {
+  font: 400 13px/16px var(--font-body);
+  color: var(--color-slate);
+}
+.highlight {
+  position: absolute;
+  border: 2px solid var(--color-azure);
+  border-radius: 4px;
+  background: var(--color-tint-selected);
+}
+
+.preview {
+  height: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+  border: 1px solid var(--color-divider);
+  border-radius: 4px;
+  overflow-y: auto;
+}
+.preview > * {
+  flex-shrink: 0;
+}
+.previewHeading {
+  font: 600 18px/26px var(--font-body);
+  color: var(--color-indigo);
+}
+.previewText {
+  font: 400 16px/26px var(--font-body);
+  color: var(--color-ink);
+}
+.previewEquation {
+  display: block;
+  max-width: 100%;
+  font-size: 18px;
+  color: var(--color-ink);
+  text-align: center;
+  overflow-x: auto;
+}
+.previewEquation math {
+  font-size: inherit;
+}
+.previewFigure {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font: 400 13px/16px var(--font-body);
+  color: var(--color-slate);
+}
+.previewFigure img {
+  align-self: flex-start;
+  max-width: 100%;
+  max-height: 168px;
+}
+.previewFigureBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 120px;
+  border-radius: 4px;
+  background: var(--color-cloud);
+}
+
+.flagged {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 15px; /* 14px inside the 1px outline */
+  border-radius: 4px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease);
+}
+.flagged:hover,
+.flaggedOn {
+  background: var(--color-cloud);
+}
+/* Dashes are 4px long with 4px gaps, as drawn. */
+.flagOutline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.flagOutline rect {
+  x: 0.5px;
+  y: 0.5px;
+  width: calc(100% - 1px);
+  height: calc(100% - 1px);
+  rx: 3.5px;
+  fill: none;
+  stroke: var(--color-azure);
+  stroke-width: 1px;
+  stroke-dasharray: 4 4;
+}
+.flaggedOn .flagOutline rect {
+  stroke-dasharray: none;
+  stroke-width: 2px;
+}
+.flagMessage {
+  font: 500 13px/16px var(--font-body);
+  color: var(--color-ink);
+}
+
+.editor {
+  height: 520px;
+  display: flex;
+  align-items: flex-start;
+  border: 1px solid var(--color-divider);
+  border-radius: 4px;
+  overflow: auto;
+}
+.editor:focus-within {
+  border-color: var(--color-azure);
+  box-shadow: 0 0 0 1px var(--color-azure);
+}
+.gutter {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  width: 56px;
+  padding: 20px 0;
+  font: 400 13px/22px var(--font-mono);
+  color: var(--color-slate);
+  text-align: right;
+  user-select: none;
+}
+.gutter span {
+  padding-right: 16px;
+}
+.gutterError {
+  background: var(--color-gold);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.code {
+  flex: 1 0 0;
+  min-width: 0;
+  padding: 20px 20px 20px 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font: 400 13px/22px var(--font-mono);
+  color: var(--color-ink);
+  white-space: pre;
+  overflow-x: auto;
+  overflow-y: hidden;
+  tab-size: 2;
+}
+
+.errors {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: 500 14px/17px var(--font-body);
+  color: var(--color-ink);
+}
+.errorLine {
+  font: inherit;
+  color: var(--color-azure);
+  text-decoration: underline;
+}
+
+/* ---- Check figures (7.3) ---- */
+.summary {
+  font: 400 15px/18px var(--font-body);
+  color: var(--color-slate);
+}
+.figureCard {
+  display: flex;
+  gap: 24px;
+  padding: 20px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-card);
+}
+.thumb {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 280px;
+  height: 180px;
+  border-radius: 4px;
+  background: var(--color-cloud);
+  font: 400 13px/16px var(--font-body);
+  color: var(--color-slate);
+  overflow: hidden;
+}
+.thumb img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.figureMain {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.figureHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.altBox {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: transparent;
+  font: 400 15px/18px var(--font-body);
+  color: var(--color-ink);
+  resize: vertical;
+}
+textarea.altBox:focus-visible {
+  outline: 2px solid var(--color-azure);
+  outline-offset: 1px;
+}
+.figureActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.textAction {
+  font: 500 13px/16px var(--font-body);
+  color: var(--color-ink);
+}
+.textAction:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+/* ---- Publish (7.4) ---- */
+.publish {
+  display: flex;
+  align-items: flex-start;
+  gap: 48px;
+}
+.publishMain {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.topics {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.help {
+  font: 400 13px/16px var(--font-body);
+  color: var(--color-slate);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* Figma writes these chips as one line of text: the name, two spaces, "×", two spaces, "suggested". */
+.topicChip {
+  gap: 0;
+}
+.chipRemove {
+  font: inherit;
+  color: inherit;
+  white-space: pre;
+}
+.chipNote {
+  white-space: pre;
+}
+.addTopic {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font: 400 13px/16px var(--font-body);
+  color: var(--color-ink);
+  white-space: nowrap;
+  transition: background-color 160ms var(--ease);
+}
+.addTopic:hover:not(:disabled) {
+  background: var(--color-cloud);
+}
+.addTopic:disabled {
+  opacity: 0.45;
+}
+
+.report {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 480px;
+  padding: 24px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-card);
+}
+.score {
+  font-size: 56px;
+  line-height: 61px;
+  letter-spacing: -0.02em;
+}
+.reportSummary {
+  font: 400 14px/17px var(--font-body);
+  color: var(--color-slate);
+}
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-divider);
+}
+.checks li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font: 400 14px/17px var(--font-body);
+  color: var(--color-ink);
+}
+.medal {
+  position: absolute;
+  top: -27px;
+  right: 19px;
+  pointer-events: none;
+}
+
+@media (max-width: 1000px) {
+  .compare,
+  .publish {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .report {
+    width: auto;
+  }
+  .figureCard {
+    flex-direction: column;
+  }
+}

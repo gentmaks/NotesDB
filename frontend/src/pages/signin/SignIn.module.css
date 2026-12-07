@@ -1,0 +1,195 @@
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh / var(--app-zoom, 1));
+  min-height: calc(100dvh / var(--app-zoom, 1));
+  background: var(--color-white);
+  overflow: hidden;
+}
+
+/* The three wave lines, 92px lower than on the message screens, behind everything. */
+.waves {
+  position: absolute;
+  inset: 92px 0 -92px 0;
+  pointer-events: none;
+}
+
+.top {
+  position: absolute;
+  left: 32px;
+  top: 24px;
+  z-index: 3;
+}
+
+.decos {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.pencil {
+  position: absolute;
+  left: 46%;
+  bottom: 8%;
+}
+.bulb {
+  position: absolute;
+  right: 6.375%;
+  top: 16.05%;
+}
+
+.shell {
+  position: relative;
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 70px;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 96px 70px 48px 30px;
+}
+
+.hero {
+  position: relative;
+  z-index: 1;
+  flex: 0 1 740px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  /* Balances the taller top padding of the shell so the picture sits at the middle of the screen. */
+  margin-top: -48px;
+}
+.graph {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ring {
+  transform-origin: 300px 235px;
+  animation: ring 3s ease-out infinite;
+}
+@keyframes ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+.caption {
+  font: 500 19px/23px var(--font-body);
+  color: var(--color-indigo);
+  text-align: center;
+}
+
+/* The sign-in tile. */
+.tile {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 26px;
+  margin-top: -48px;
+  padding: 48px 46px 36px;
+  border: 1px solid rgb(1 33 105 / 0.06);
+  border-radius: 24px;
+  background: var(--color-white);
+  box-shadow:
+    0 28px 90px rgb(1 33 105 / 0.34),
+    0 10px 28px rgb(1 33 105 / 0.16);
+}
+.title {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-stretch: 125%;
+  font-size: 48px;
+  line-height: 52px;
+  letter-spacing: -0.015em;
+  color: var(--color-indigo);
+}
+.button {
+  width: 100%;
+  height: 56px;
+}
+.only {
+  font: 400 13px/16px var(--font-body);
+  color: var(--color-slate);
+}
+.rule {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--color-divider);
+}
+.foot {
+  font: 400 13px/16px var(--font-body);
+  color: var(--color-indigo);
+}
+.dot {
+  white-space: pre;
+}
+.foot a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 1180px) {
+  .shell {
+    gap: 40px;
+    padding-right: 40px;
+  }
+  .tile {
+    flex-basis: 440px;
+    padding: 40px 36px 30px;
+  }
+}
+
+@media (max-width: 900px) {
+  .top {
+    position: static;
+    padding: 18px 18px 0;
+  }
+  .top img {
+    width: auto;
+    height: 34px;
+  }
+  .decos {
+    display: none;
+  }
+  .shell {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 22px;
+    padding: 18px 14px 32px;
+  }
+  .hero {
+    flex: none;
+    width: 100%;
+    max-width: 440px;
+    margin-top: 0;
+  }
+  .caption {
+    font-size: 16px;
+    line-height: 20px;
+  }
+  .tile {
+    flex: none;
+    width: 100%;
+    max-width: 440px;
+    margin-top: 0;
+    padding: 28px 22px 22px;
+  }
+  .title {
+    font-size: 36px;
+    line-height: 40px;
+  }
+}

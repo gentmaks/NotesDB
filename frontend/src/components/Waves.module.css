@@ -1,0 +1,15 @@
+.waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.waves path {
+  vector-effect: non-scaling-stroke;
+}
+/* The right-hand version is the same drawing mirrored. */
+.right {
+  transform: scaleX(-1);
+}

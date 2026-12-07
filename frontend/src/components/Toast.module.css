@@ -1,0 +1,61 @@
+.viewport {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 32px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: 100%;
+  padding: 14px 18px;
+  border-radius: var(--radius-card);
+  font: 500 14px/17px var(--font-body);
+  pointer-events: auto;
+  animation: rise 220ms var(--ease) both;
+}
+
+.success {
+  background: var(--color-indigo);
+  color: var(--color-white);
+}
+
+.error {
+  border: 2px solid var(--color-azure);
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+.message {
+  min-width: 0;
+}
+
+.action {
+  flex-shrink: 0;
+  font: inherit;
+  color: inherit;
+}
+.action:hover {
+  text-decoration: underline;
+}
+.error .action {
+  color: var(--color-azure);
+}
+.success .action:focus-visible {
+  outline-color: var(--color-white);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

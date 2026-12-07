@@ -1,0 +1,128 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh / var(--app-zoom, 1));
+  min-height: calc(100dvh / var(--app-zoom, 1));
+  background: var(--color-white);
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--color-divider);
+}
+.signIn {
+  font: 500 14px/17px var(--font-body);
+  color: var(--color-azure);
+}
+.signIn:hover {
+  text-decoration: underline;
+}
+.main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.page {
+  width: 100%;
+  padding: var(--page-pad-y) var(--page-pad-x);
+}
+.column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  width: 720px;
+  max-width: 100%;
+}
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lead {
+  font: 400 17px/21px var(--font-body);
+  color: var(--color-slate);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.section p,
+.section li {
+  font: 400 16px/26px var(--font-body);
+  color: var(--color-ink);
+}
+.section ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 20px;
+  list-style: disc;
+}
+.section a {
+  font-weight: 500;
+  color: var(--color-azure);
+}
+.section a:hover {
+  text-decoration: underline;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+}
+.about {
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-card);
+  font: 400 15px/18px var(--font-body);
+  color: var(--color-ink);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+.label {
+  font: 500 13px/16px var(--font-body);
+  color: var(--color-ink);
+}
+.textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-white);
+  font: 400 15px/22px var(--font-body);
+  color: var(--color-ink);
+  resize: vertical;
+}
+.textarea:focus-visible {
+  outline: 2px solid var(--color-azure);
+  outline-offset: -1px;
+}
+.textarea[aria-invalid="true"] {
+  border: 2px solid var(--color-azure);
+}
+.error {
+  font: 500 13px/16px var(--font-body);
+  color: var(--color-ink);
+}
+
+@media (max-width: 620px) {
+  .page {
+    padding: 32px 20px;
+  }
+}
