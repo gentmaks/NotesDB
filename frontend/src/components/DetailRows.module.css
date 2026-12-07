@@ -1,0 +1,32 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+.list.roomyList {
+  gap: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+.roomy {
+  padding: 16px 0;
+}
+
+.label {
+  flex: 0 0 200px;
+  font: 400 14px/17px var(--font-body);
+  color: var(--color-slate);
+}
+
+.value {
+  min-width: 0;
+  font: 500 16px/19px var(--font-body);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}

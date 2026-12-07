@@ -1,0 +1,38 @@
+.card {
+  width: 460px;
+  max-width: calc(100vw / var(--app-zoom, 1) - 32px);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+.card::backdrop {
+  background: rgb(1 33 105 / 0.45);
+}
+
+/* The same card outside a dialog (the pattern sheet at /dev/patterns). */
+.inline {
+  width: 460px;
+  max-width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+}
+
+.text {
+  font: 400 14px/17px var(--font-body);
+  color: var(--color-slate);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

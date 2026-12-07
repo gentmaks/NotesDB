@@ -1,0 +1,25 @@
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 12px var(--page-pad-x);
+  background: var(--color-indigo);
+  font: 500 14px/17px var(--font-body);
+  color: var(--color-white);
+}
+.text {
+  flex: 1 0 0;
+  min-width: 0;
+}
+.retry {
+  flex-shrink: 0;
+  font: inherit;
+  color: inherit;
+}
+.retry:hover {
+  text-decoration: underline;
+}
+.retry:focus-visible {
+  outline-color: var(--color-white);
+}

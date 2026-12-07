@@ -1,0 +1,37 @@
+.stepper {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 28px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font: 500 12px/15px var(--font-body);
+  color: var(--color-ink);
+}
+.dotOn {
+  background: var(--color-indigo);
+  color: var(--color-white);
+}
+
+.label {
+  font: 400 14px/17px var(--font-body);
+  color: var(--color-slate);
+}
+.labelOn {
+  font: 600 14px/17px var(--font-body);
+  color: var(--color-indigo);
+}

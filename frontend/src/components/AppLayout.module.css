@@ -1,0 +1,31 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  /* Text size is applied with zoom on <html>, which also enlarges viewport units. */
+  min-height: calc(100vh / var(--app-zoom, 1));
+  min-height: calc(100dvh / var(--app-zoom, 1));
+  background: var(--color-white);
+}
+
+.main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  outline: none;
+}
+
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--color-indigo);
+  color: var(--color-white);
+  font: 500 14px/17px var(--font-body);
+}
+.skip:focus {
+  top: 12px;
+}

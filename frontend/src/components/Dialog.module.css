@@ -1,0 +1,33 @@
+.dialog {
+  width: 520px;
+  max-width: calc(100vw - 32px);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+.dialog::backdrop {
+  background: rgb(1 33 105 / 0.45);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 36px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font: 400 16px/19px var(--font-body);
+  color: var(--color-slate);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
